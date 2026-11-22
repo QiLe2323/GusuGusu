@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" />
   <link rel="stylesheet" href="vendor/maplibre-gl.css" />
   <link rel="stylesheet" href="style.css?v=26" />
-  <link rel="stylesheet" href="trail.css?v=16" />
+  <link rel="stylesheet" href="trail.css?v=18" />
   <link rel="stylesheet" href="postcard.css?v=6" />
 </head>
 <body>
@@ -36,8 +36,11 @@
           </div>
           <div id="trail-mobile-map-mount"></div>
           <div class="map-search">
+            <button id="map-search-toggle" class="map-search-toggle" type="button" aria-expanded="false" aria-controls="map-search-body">⌕ <span>搜索地点</span></button>
+            <div id="map-search-body" hidden>
             <label class="map-search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="map-search-input" type="search" placeholder="找一条街、一座桥…" aria-label="搜索地图地点" aria-controls="map-search-results" autocomplete="off"><button id="map-search-clear" type="button" aria-label="清空搜索" hidden>×</button></label>
             <div id="map-search-results" class="map-search-results" aria-live="polite" hidden></div>
+          </div>
           </div>
           <nav class="trail-map-dock" aria-label="探索地图导航">
             <button type="button" class="map-dock-tool" data-action="postcard-gallery"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 8h10v8H7z"/></svg>扫明信片</button>
@@ -97,17 +100,17 @@
           </div>
         </section>
         <section id="trail-journal" hidden class="trail-section trail-journal" aria-labelledby="trail-journal-title">
-          <button type="button" class="trail-panel-close trail-btn" data-close-panel>返回地图</button><div class="trail-heading"><div><p class="trail-kicker">我的探索</p><h2 id="trail-journal-title">我的足迹</h2></div><p>接着上次的路线走，回看沿途的照片与发现。</p></div>
+          <div class="journal-navigation" aria-label="足迹页面导航"><button type="button" class="journal-back" data-close-panel><span aria-hidden="true">←</span> 返回地图</button></div><div class="trail-heading"><div><p class="trail-kicker">我的探索</p><h2 id="trail-journal-title">我的足迹</h2></div><p>接着上次的路线走，回看沿途的照片与发现。</p></div>
           <div id="trail-footprint-overview"></div>
           <div class="trail-toggle trail-journal-tabs" role="group" aria-label="足迹分类"><button type="button" data-journal="all" aria-pressed="true">全部足迹</button><button type="button" data-journal="field" aria-pressed="false">现场漫步</button><button type="button" data-journal="preview" aria-pressed="false">线上探索</button></div>
           <div id="trail-journal-list"></div>
         </section>
       </div>
       <dialog id="comparison-intro" class="home-example" aria-labelledby="comparison-intro-title"><div class="comparison-intro-card">
-        <div class="comparison-intro-head"><div><p class="trail-kicker">出发前，试着看一看</p><h2 id="comparison-intro-title">同一条街，两个时代</h2><p>用手指或鼠标擦一擦旧照片，露出今天的观前街，看看同一个地方发生了哪些变化。</p></div><button type="button" class="trail-dialog-close" data-close-intro aria-label="关闭示例">×</button></div>
+        <div class="comparison-intro-head"><div><p class="trail-kicker">观前街 · 1930 → 2024</p><h2 id="comparison-intro-title">擦开旧影，看见今天</h2><p>按住照片来回擦动，今景会留在你指尖经过的地方。</p></div><button type="button" class="trail-dialog-close" data-close-intro aria-label="关闭示例">×</button></div>
         <div class="hero-demo" id="hero-demo">
           <div class="hero-studio-toolbar">
-            <div class="mode-switcher hero-mode-switcher" role="group" aria-label="Homepage comparison mode">
+            <div class="mode-switcher hero-mode-switcher" role="group" aria-label="古今对比方式">
               <button class="is-active" data-hero-mode="erase" type="button">擦除看今景</button>
               <button data-hero-mode="fade" type="button">时光叠影</button>
               <button data-hero-mode="lens" type="button">寻影镜</button>
@@ -128,9 +131,9 @@
             <label id="hero-opacity-control" class="comparison-range hidden" for="hero-opacity"><span>Archival visibility</span><input id="hero-opacity" type="range" min="0" max="1" step="0.01" value="0.5" /><output id="hero-opacity-value">50%</output></label>
             <button id="hero-blink-toggle" class="studio-action hidden" type="button">Pause flashback</button>
           </div>
-          <div class="demo-caption"><div><strong>Guanqian Street · 观前街</strong><span id="hero-hint">1930s → 2024 · Drag to reveal the changing street.</span></div></div>
+          <div class="demo-caption"><div><strong>观前街 · 古今对照</strong><span id="hero-hint">1930s → 2024 · Drag to reveal the changing street.</span></div></div>
         </div>
-        <button type="button" class="trail-btn trail-primary comparison-intro-start" data-close-intro>明白了，去地图探索</button>
+        <button type="button" class="trail-btn trail-primary comparison-intro-start" data-close-intro>开始探索姑苏 →</button>
       </div></dialog>
       <details id="trail-archive" class="trail-archive" hidden inert>
         <summary>影像档案</summary>
@@ -452,13 +455,13 @@
   </section>
   <footer><span>GUSU HISTORIC PHOTOGRAPH FIELD PROJECT</span><span>现代重拍 © 古城阳面 · 仅限 HER Lab 教学及学生毕业成果使用</span></footer>
   <script src="vendor/maplibre-gl.js"></script>
-  <script src="app.js?v=32"></script>
+  <script src="app.js?v=33"></script>
   <script src="trail-data.js?v=3"></script>
   <script src="spatial-ar.js?v=1"></script>
   <script src="postcard-print.js?v=6"></script>
   <script src="postcard-scan.js?v=4"></script>
   <script src="postcard-ar.js?v=9"></script>
-  <script src="trail.js?v=22"></script>
+  <script src="trail.js?v=24"></script>
 </body>
 </html>
 

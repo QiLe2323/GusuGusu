@@ -256,23 +256,27 @@ heroEraseMask.height = 750;
 const heroEraseContext = heroEraseMask.getContext('2d');
 let heroErasePointer = null, heroEraseLast = null;
 let heroEraseKeyboard = { x: 500, y: 375 };
-let heroEraseFrame = null;
-function applyHeroEraseMask() {
-  if (heroEraseFrame !== null) return;
-  heroEraseFrame = requestAnimationFrame(() => {
-    heroEraseFrame = null;
-    if (heroCompareMode !== 'erase') return;
-    el.heroOldWrap.style.maskImage = `url(${heroEraseMask.toDataURL()})`;
-    el.heroOldWrap.style.maskSize = '100% 100%';
-  });
-}
+heroEraseMask.id = 'hero-erase-canvas';
+heroEraseMask.setAttribute('aria-hidden', 'true');
+$('hero-stage').appendChild(heroEraseMask);
+const heroEraseImage = el.heroOldWrap.querySelector('img');
 function resetHeroErase() {
-  heroEraseContext.globalCompositeOperation = 'source-over';
-  heroEraseContext.fillStyle = '#fff';
-  heroEraseContext.fillRect(0, 0, 1000, 750);
+  const ctx = heroEraseContext;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(0, 0, 1000, 750);
+  if (heroEraseImage.naturalWidth) {
+    const rect = $('hero-stage').getBoundingClientRect();
+    const ratio = rect.width && rect.height ? rect.width / rect.height : 4 / 3;
+    const imageRatio = heroEraseImage.naturalWidth / heroEraseImage.naturalHeight;
+    let sw = heroEraseImage.naturalWidth, sh = heroEraseImage.naturalHeight;
+    if (imageRatio > ratio) sw = sh * ratio;
+    else sh = sw / ratio;
+    ctx.drawImage(heroEraseImage, (heroEraseImage.naturalWidth-sw)/2,
+      (heroEraseImage.naturalHeight-sh)/2, sw, sh, 0, 0, 1000, 750);
+  }
   heroEraseLast = null;
-  applyHeroEraseMask();
 }
+heroEraseImage.addEventListener('load', resetHeroErase);
 function eraseHeroPoint(point) {
   const ctx = heroEraseContext;
   ctx.globalCompositeOperation = 'destination-out';
@@ -284,7 +288,6 @@ function eraseHeroPoint(point) {
   ctx.stroke();
   ctx.beginPath();ctx.arc(point.x, point.y, 50, 0, Math.PI * 2);ctx.fill();
   heroEraseLast = point;
-  applyHeroEraseMask();
 }
 function heroErasePoint(event) {
   const rect = $('hero-stage').getBoundingClientRect();
@@ -834,6 +837,7 @@ function openComparisonIntro() {
   const intro = $("comparison-intro");
   setHeroMode("erase");
   if (!intro.open) intro.showModal();
+  resetHeroErase();
   document.body.classList.add("comparison-intro-open");
   intro.querySelector('[data-close-intro]').focus({ preventScroll: true });
 }
@@ -862,7 +866,11 @@ $('hero-stage').addEventListener('pointerdown', event => {
   eraseHeroPoint(heroErasePoint(event));
 });
 $('hero-stage').addEventListener('pointermove', event => {
-  if (heroCompareMode === 'erase' && event.pointerId === heroErasePointer) eraseHeroPoint(heroErasePoint(event));
+  if (heroCompareMode === 'erase' && event.pointerId === heroErasePointer) {
+    event.preventDefault();
+    const points = event.getCoalescedEvents?.();
+    for (const point of points?.length ? points : [event]) eraseHeroPoint(heroErasePoint(point));
+  }
 });
 ['pointerup','pointercancel','lostpointercapture'].forEach(type => $('hero-stage').addEventListener(type, () => {
   heroErasePointer = null; heroEraseLast = null;

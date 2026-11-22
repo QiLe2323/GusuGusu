@@ -496,3 +496,62 @@ button {font-family:inherit}
 .trail-journal-tabs {display:flex;width:100%;margin-bottom:18px}
 .trail-journal-tabs button {flex:1;padding-inline:8px;font-size:14px}
 #trail-journal .trail-empty {display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+/* Mobile interaction and focused secondary pages. */
+#hero-erase-canvas {display:none;position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#hero-stage[data-mode=erase] #hero-erase-canvas {display:block}
+#hero-stage[data-mode=erase] .compare-old-wrap {visibility:hidden}
+#hero-stage[data-mode=erase] :is(.compare-input,.compare-handle,.lens-outline) {display:none!important}
+#hero-stage {user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hero-stage img {pointer-events:none;-webkit-user-drag:none}
+.map-search {top:92px;left:auto;right:24px;width:auto;max-width:calc(100% - 48px);display:flex;flex-direction:column;align-items:flex-end}
+.map-search-toggle {display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border:1px solid var(--trail-line);border-radius:24px;background:var(--trail-sheet);color:var(--trail-ink);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 3px 12px #173f3410}
+#map-search-body {width:min(320px,calc(100vw - 32px));margin-top:8px}
+#map-search-body[hidden] {display:none}
+body.journal-open {overflow:hidden}
+#trail-journal {inset:0;z-index:1100;width:100%;max-width:none;height:100dvh;margin:0;border:0;border-radius:0;padding: max(24px,env(safe-area-inset-top)) max(24px,calc((100vw - 880px)/2)) calc(40px + env(safe-area-inset-bottom));box-shadow:none;background:var(--trail-sheet)}
+#trail-journal .trail-panel-close {position:sticky;top:0;z-index:4;margin-bottom:32px;background:var(--trail-sheet);border-radius:8px}
+#trail-journal .trail-kicker {display:none}
+#trail-journal .trail-heading {padding-bottom:22px;border-bottom:1px solid var(--trail-line)}
+#trail-journal .trail-empty {border:0;border-radius:0;background:transparent;padding:48px 0;display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+#trail-journal .trail-empty b {font-size:20px;font-weight:600}
+#trail-journal .trail-empty p {max-width:430px;color:var(--trail-muted)}
+#trail-journal .trail-empty .trail-btn {background:var(--trail-green);color:white;border-radius:8px}
+#trail-journal .trail-journal-tabs {margin:24px 0;width:fit-content}
+#trail-dialog:has(#postcard-scene-choice) {inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;padding:max(24px,env(safe-area-inset-top)) max(24px,calc((100vw - 680px)/2)) calc(32px + env(safe-area-inset-bottom));box-shadow:none}
+#trail-dialog:has(#postcard-scene-choice) .trail-dialog-head {padding-bottom:24px;margin-bottom:28px;border-bottom:1px solid var(--trail-line)}
+#trail-dialog:has(#postcard-scene-choice) .trail-kicker {display:none}
+#trail-dialog:has(#postcard-scene-choice) .trail-actions .trail-primary {width:100%;min-height:52px;border-radius:8px}
+#trail-dialog:has(#postcard-scene-choice) .trail-task-prompt {font-size:15px;color:var(--trail-muted);margin:20px 0 28px}
+dialog.home-example {width:min(620px,calc(100% - 32px));border:0;border-radius:16px}
+.comparison-intro-card {padding:28px}
+.comparison-intro-head h2 {font-family:inherit;font-size:26px;font-weight:600;letter-spacing:-.04em}
+.comparison-intro-head .trail-kicker {margin:0 0 10px;font-size:11px;letter-spacing:.12em}
+.comparison-intro-head p:not(.trail-kicker) {font-size:14px;line-height:1.7}
+.home-example .hero-studio-toolbar {margin-bottom:10px}
+.home-example .hero-mode-switcher {display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--trail-wash);border-radius:8px;padding:3px}
+.home-example .hero-mode-switcher button {font-size:12px;border-radius:6px;padding:6px;min-height:40px}
+.home-example .hero-mode-switcher .is-active {background:var(--trail-sheet);color:var(--trail-green);box-shadow:0 1px 4px #173f3415}
+.home-example .demo-caption {display:none}
+.home-example #hero-stage {height:clamp(210px,42dvh,380px);border-radius:8px}
+.home-example .comparison-intro-start {border-radius:8px;margin-top:12px}
+@media(max-width:680px) {
+ .map-search {top:80px;right:16px;left:auto;width:auto;max-width:calc(100% - 32px)}
+ .map-search-toggle {padding:0 12px;min-height:44px}
+ .trail-mobile-map-head {max-width:calc(100% - 142px)}
+ .trail-mobile-map-head h1 {font-size:17px}
+ .trail-mobile-map-head p {font-size:12px}
+ #trail-journal {inset:0;width:100%;border-radius:0;padding:calc(16px + env(safe-area-inset-top)) 22px calc(32px + env(safe-area-inset-bottom))}
+ dialog.home-example {width:100%;max-height:100dvh;border-radius:0;min-height:100dvh}
+ .comparison-intro-card {padding:calc(22px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
+ .comparison-intro-head {margin-bottom:24px}
+ .comparison-intro-head h2 {font-size:24px}
+ .home-example .hero-mode-switcher button {font-size:12px}
+ .home-example #hero-stage {height:44dvh}
+}
+
+/* Keep the journal exit separate from its scrolling content. */
+#trail-journal {padding-top:calc(92px + env(safe-area-inset-top))}
+#trail-journal .journal-navigation {position:fixed;inset:0 0 auto;z-index:1200;display:flex;align-items:center;min-height:72px;padding:calc(12px + env(safe-area-inset-top)) max(22px,calc((100vw - 880px)/2)) 12px;background:var(--trail-sheet);border-bottom:1px solid var(--trail-line)}
+#trail-journal .journal-back {display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 16px;border:1px solid var(--trail-line);border-radius:8px;background:var(--trail-wash);color:var(--trail-green);font:600 15px/1.4 "Microsoft YaHei","PingFang SC",sans-serif;cursor:pointer}
+#trail-journal .journal-back span {font-size:22px;line-height:1}
+#trail-journal .journal-back:active {background:#dce6da}

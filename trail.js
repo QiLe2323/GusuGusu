@@ -534,12 +534,12 @@
     const clue = trailClues[id] || postcardScenes[id];
     stopPostcardScan();
     task = null;
-    content.innerHTML = `<div class="trail-dialog-head"><div><p class="trail-kicker">明信片 AR · 无需定位</p>
+    content.innerHTML = `<div class="trail-dialog-head"><div><p class="trail-kicker">扫描明信片</p>
       <h2 id="trail-dialog-title" tabindex="-1">扫描${place.cn}明信片</h2></div>
       <button type="button" class="trail-dialog-close" data-action="close" aria-label="关闭">×</button></div>
       <label class="postcard-scene-choice">选择旧照<select id="postcard-scene-choice">${places.map((item, index) =>
         `<option value="${item.id}" ${item.id === id ? "selected" : ""}>${String(index + 1).padStart(2, "0")} · ${item.cn}</option>`).join("")}</select></label>
-      <p class="trail-task-prompt">选择明信片上的地点，打开相机，对准纸卡正面的旧照。</p>
+      <p class="trail-task-prompt">选好地点后，打开相机对准明信片正面的旧照。请保持纸卡完整、光线均匀。</p>
       <div class="trail-actions"><button type="button" class="trail-btn trail-primary" data-action="scan-postcard" data-scan-place="${place.id}">打开相机扫描</button></div>
       ${postcardScannerMarkup(clue)}`;
     showDialog();
@@ -1023,6 +1023,13 @@
   });
 
   const panels = [$("trails"), $("trail-journal")];
+  function syncJournalSurface() {
+    const open = !$('trail-journal').hidden;
+    document.body.classList.toggle('journal-open', open);
+    $('trail-mobile-map').inert = open;
+    document.querySelector('.site-header').inert = open;
+  }
+  new MutationObserver(syncJournalSurface).observe($('trail-journal'), { attributes: true, attributeFilter: ['hidden'] });
   function openPanel(id) {
     panels.forEach(panel => { panel.hidden = panel.id !== id; });
     if (id === 'trails') {
@@ -1046,6 +1053,7 @@
     const link = event.target.closest('a[href^="#"]');
     if (close || link?.getAttribute('href') === '#top' || link?.getAttribute('href') === '#trail-mobile-map') {
       panels.forEach(panel => { panel.hidden = true; });
+      syncJournalSurface();
       $("trail-mobile-continue").focus({ preventScroll: true });
     } else if (link && ['#trails', '#trail-journal'].includes(link.getAttribute('href'))) {
       event.preventDefault();
@@ -1059,6 +1067,17 @@
 
   const searchInput = $("map-search-input");
   const searchResults = $("map-search-results");
+  const searchToggle = $('map-search-toggle');
+  const searchBody = $('map-search-body');
+  function collapseSearch() {
+    searchBody.hidden = true;
+    searchToggle.setAttribute('aria-expanded', 'false');
+  }
+  searchToggle.addEventListener('click', () => {
+    searchBody.hidden = !searchBody.hidden;
+    searchToggle.setAttribute('aria-expanded', String(!searchBody.hidden));
+    if (!searchBody.hidden) searchInput.focus();
+  });
   function clearSearch() {
     searchInput.value = '';
     searchResults.hidden = true;
@@ -1083,11 +1102,12 @@
     if (!button) return;
     const place = byId.get(button.dataset.searchPlace);
     clearSearch();
+    collapseSearch();
     mapView?.easeTo({ center: [place.lng, place.lat], zoom: 16, duration: 450 });
     openMapPlace(place);
   });
   document.addEventListener('pointerdown', event => {
-    if (!event.target.closest('.map-search')) searchResults.hidden = true;
+    if (!event.target.closest('.map-search')) { searchResults.hidden = true; collapseSearch(); }
   });
   searchInput.addEventListener('focus', () => { if (searchInput.value.trim()) searchResults.hidden = false; });
   mountMap();
