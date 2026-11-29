@@ -555,3 +555,14 @@ dialog.home-example {width:min(620px,calc(100% - 32px));border:0;border-radius:1
 #trail-journal .journal-back {display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:10px 16px;border:1px solid var(--trail-line);border-radius:8px;background:var(--trail-wash);color:var(--trail-green);font:600 15px/1.4 "Microsoft YaHei","PingFang SC",sans-serif;cursor:pointer}
 #trail-journal .journal-back span {font-size:22px;line-height:1}
 #trail-journal .journal-back:active {background:#dce6da}
+
+/* Keep the boundary fixed while exchanging historical and modern sides. */
+.place-comparison.is-reversed > img:first-child {z-index:1;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.place-comparison.is-reversed > .place-comparison-old {clip-path:none}
+.place-comparison.is-reversed .place-split-line,.place-comparison.is-reversed .place-era {z-index:2}
+.place-comparison.is-reversed input {z-index:3}
+.postcard-scene-choice input {width:100%;box-sizing:border-box;min-height:48px;border:1px solid var(--trail-line);border-radius:8px;padding:10px 14px;font:inherit;font-size:18px;background:white;color:var(--trail-ink)}
+.postcard-scene-choice input[aria-invalid=true] {border-color:#ac4836}
+.research-log-controls {padding:16px 24px;border-top:1px solid var(--trail-line);font-size:14px;line-height:1.6}
+.research-log-controls label {display:block}
+.research-log-controls button {margin:8px 8px 0 0}

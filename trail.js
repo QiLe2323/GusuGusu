@@ -437,7 +437,8 @@
       <p class="trail-note">拖动中间的分界线，对照同一地点的过去与今天。</p>
       <div class="place-comparison" style="--split:50%"><img src="${place.nowPhoto}" alt="${place.cn}今日重拍"><img class="place-comparison-old" src="${place.oldPhoto}" alt="${place.cn}历史照片"><span class="place-split-line" aria-hidden="true"></span><span class="place-era past">旧影</span><span class="place-era now">今景</span><input type="range" min="0" max="100" value="50" aria-label="调整古今照片分界线" data-place-comparison></div>
       <div class="place-comparison-credits"><span>${place.oldCredit}</span><span>${place.nowCredit}</span></div>
-      <div class="trail-actions"><button type="button" class="trail-btn" data-comparison-back="${place.id}">返回地点详情</button></div>`;
+      <div class="trail-actions"><button type="button" class="trail-btn" data-comparison-swap aria-pressed="false">交换左右古今</button><button type="button" class="trail-btn" data-comparison-back="${place.id}">返回地点详情</button></div>`;
+    window.GusuLog?.record("comparison_open", {place: place.id});
     showDialog();
   }
   dialog.addEventListener('input', event => {
@@ -535,12 +536,14 @@
     stopPostcardScan();
     task = null;
     content.innerHTML = `<div class="trail-dialog-head"><div><p class="trail-kicker">扫描明信片</p>
-      <h2 id="trail-dialog-title" tabindex="-1">扫描${place.cn}明信片</h2></div>
+      <h2 id="trail-dialog-title" tabindex="-1">输入编号扫描明信片</h2></div>
       <button type="button" class="trail-dialog-close" data-action="close" aria-label="关闭">×</button></div>
-      <label class="postcard-scene-choice">选择旧照<select id="postcard-scene-choice">${places.map((item, index) =>
-        `<option value="${item.id}" ${item.id === id ? "selected" : ""}>${String(index + 1).padStart(2, "0")} · ${item.cn}</option>`).join("")}</select></label>
-      <p class="trail-task-prompt">选好地点后，打开相机对准明信片正面的旧照。请保持纸卡完整、光线均匀。</p>
-      <div class="trail-actions"><button type="button" class="trail-btn trail-primary" data-action="scan-postcard" data-scan-place="${place.id}">打开相机扫描</button></div>
+      <label class="postcard-scene-choice" for="postcard-scene-choice">输入明信片编号
+        <input id="postcard-scene-choice" type="text" inputmode="numeric" pattern="[0-9]{1,2}" maxlength="2" autocomplete="off" placeholder="例如 06" aria-describedby="postcard-number-status">
+      </label>
+      <p id="postcard-number-status" class="trail-note" role="status">输入卡片上的数字编号，例如 06（平江路）。</p>
+      <p class="trail-task-prompt">输入编号后，打开相机对准明信片正面的旧照。请保持纸卡完整、光线均匀。</p>
+      <div class="trail-actions"><button type="button" class="trail-btn trail-primary" data-action="scan-postcard">打开相机扫描</button></div>
       ${postcardScannerMarkup(clue)}`;
     showDialog();
     if (focusPicker) $("postcard-scene-choice").focus();
@@ -618,6 +621,8 @@
       if (referenceAspect) aspect = referenceAspect;
       if (video.videoWidth) view.style.setProperty("--scan-ratio", video.videoWidth / video.videoHeight);
       const visible = art.update(corners, aspect);
+      if (recognized && !postcardRecognized) window.GusuLog?.record("ar_recognized", {place: place.id, preview});
+      if (failed) window.GusuLog?.record("ar_failed", {place: place.id, preview});
       postcardRecognized ||= Boolean(recognized);
       if (storyButton) storyButton.hidden = !postcardRecognized;
       clueButton.hidden = photoButton.hidden = !postcardRecognized;
@@ -846,6 +851,7 @@
   }
 
   function perform(action, button) {
+    window.GusuLog?.record("trail_action", {action, mode: task?.mode || mode, place: task?.id});
     switch (action) {
       case "map-scope":
         showRouteOnMap = !showRouteOnMap;
@@ -860,7 +866,27 @@
       case "reveal": revealTask(); break;
       case "postcard-gallery": openPostcardDemo(button.dataset.scanPlace || "pingjiang"); break;
       case "preview-postcard": openPostcardScan(button.dataset.scanPlace, true); break;
-      case "scan-postcard": openPostcardScan(button.dataset.scanPlace); break;
+      case "scan-postcard": {
+        const input = $("postcard-scene-choice");
+        if (input) {
+          const value = input.value.trim();
+          const index = /^\d{1,2}$/.test(value) ? Number(value) - 1 : -1;
+          const place = places[index];
+          if (!place) {
+            input.setAttribute("aria-invalid", "true");
+            $("postcard-number-status").textContent = `请输入 01–${String(places.length).padStart(2, "0")} 之间的有效编号。`;
+            window.GusuLog?.record("postcard_number_invalid");
+            input.focus(); break;
+          }
+          input.removeAttribute("aria-invalid");
+          $("trail-dialog-title").textContent = `扫描${place.cn}明信片`;
+          $("postcard-number-status").textContent = `${String(index + 1).padStart(2, "0")} · ${place.cn}`;
+          window.GusuLog?.record("postcard_number_confirmed", {place: place.id});
+          stopPostcardScan();
+          openPostcardScan(place.id);
+        } else openPostcardScan(button.dataset.scanPlace);
+        break;
+      }
       case "stop-postcard-scan": {
         const trigger = $("postcard-scanner").querySelector(".is-preview") ? "preview-postcard" : "scan-postcard";
         stopPostcardScan();
@@ -964,9 +990,20 @@
   dialog.addEventListener("click", event => {
     const button = event.target.closest("button");
     if (!button) return;
+    if (button.hasAttribute("data-comparison-swap")) {
+      const stage = content.querySelector(".place-comparison");
+      const reversed = stage.classList.toggle("is-reversed");
+      button.setAttribute("aria-pressed", String(reversed));
+      stage.querySelector(".past").textContent = reversed ? "今景" : "旧影";
+      stage.querySelector(".now").textContent = reversed ? "旧影" : "今景";
+      const credits = content.querySelector(".place-comparison-credits");
+      credits.append(credits.firstElementChild);
+      window.GusuLog?.record("comparison_swap", {reversed});
+    }
     if (button.dataset.comparisonBack) openMapPlace(byId.get(button.dataset.comparisonBack));
     if (button.dataset.clusterPlace) openMapPlace(byId.get(button.dataset.clusterPlace));
     if (button.dataset.observation !== undefined && task?.mode === "field") {
+      window.GusuLog?.record("observation_answer", {place: task.id, correct: Number(button.dataset.observation) === trailObservations[task.id].answer, choice: Number(button.dataset.observation)});
       if (Number(button.dataset.observation) === trailObservations[task.id].answer) revealTask();
       else $("postcard-quiz-status").textContent = "再抬头看看这个细节，然后试一次。";
     }
@@ -982,8 +1019,11 @@
     if (button.dataset.action) perform(button.dataset.action, button);
   });
   dialog.addEventListener("close", stopPostcardScan);
-  dialog.addEventListener("change", event => {
-    if (event.target.id === "postcard-scene-choice") openPostcardDemo(event.target.value, true);
+  dialog.addEventListener("keydown", event => {
+    if (event.target.id === "postcard-scene-choice" && event.key === "Enter") {
+      event.preventDefault();
+      content.querySelector('[data-action="scan-postcard"]').click();
+    }
   });
   $("postcard-demo").addEventListener("click", event => {
     $("postcard-preview").close();

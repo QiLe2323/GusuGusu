@@ -230,7 +230,7 @@ function renderDiscoveryBrowser() {
   $("themes-tab").addEventListener("click", () => setDiscoveryMode("themes")); $("walks-tab").addEventListener("click", () => setDiscoveryMode("walks"));
 }
 
-function setCompare(value, wrap, handle) { wrap.style.clipPath = `inset(0 ${100 - value}% 0 0)`; handle.style.left = `${value}%`; }
+function setCompare(value, wrap, handle) { wrap.style.clipPath = wrap.parentElement.classList.contains("is-reversed") ? `inset(0 0 0 ${value}%)` : `inset(0 ${100 - value}% 0 0)`; handle.style.left = `${value}%`; }
 function stopBlinkComparison() { if (blinkTimer) clearInterval(blinkTimer); blinkTimer = null; blinkVisible = true; if (el.compareOldWrap) el.compareOldWrap.style.opacity = 1; const button = $("blink-toggle"); if (button) button.textContent = "Play flashback"; }
 function startBlinkComparison() { stopBlinkComparison(); $("blink-toggle").textContent = "Pause flashback"; blinkTimer = setInterval(() => { blinkVisible = !blinkVisible; el.compareOldWrap.style.opacity = blinkVisible ? 1 : 0; }, 720); }
 function setLensPosition(x, y) { el.compareOldWrap.style.clipPath = `circle(22% at ${x}% ${y}%)`; const lens = $("lens-outline"); lens.style.left = `${x}%`; lens.style.top = `${y}%`; }
@@ -508,7 +508,7 @@ function prepareResult(place, newImage, isRemote, alignedOld = place.oldPhoto, i
   $("preview-old-credit").textContent = place.oldCredit; $("preview-new-credit").textContent = currentCredit;
   $("compare-old-year").textContent = place.oldCredit.split("·")[0].trim(); $("compare-new-year").textContent = currentCredit.split("·")[0].trim();
   $("source-note").textContent = isLayered ? `历史背景：${place.oldCredit}。现场照片与旧影卡均只在你的设备中处理。` : `Archive: ${place.oldCredit}. Present: ${currentCredit}. Supplied modern rephotographs © 古城阳面; HER Lab teaching and student graduation work only.`;
-  el.compareSlider.value = 50; setCompareMode("reveal");
+  $("compare-stage").classList.remove("is-reversed"); $("compare-swap").setAttribute("aria-pressed", "false"); el.compareSlider.value = 50; setCompareMode("reveal");
   el.compareHint.textContent = isLayered ? "选择一种构图，让你站在过去与现在之间。" : "Drag across the image to reveal what changed — and what remained.";
   el.retakeBtn.textContent = isRemote ? "选择另一个故事" : "重新拍摄"; el.finishBtn.textContent = isRemote ? (savedPlaces.has(place.id) ? "♥ 已加入路线" : "♡ 加入漫步路线") : "✦ 点亮这里，留下我的足迹";
   stopCamera(); showPage("preview");
@@ -889,4 +889,13 @@ $('hero-stage').addEventListener('keydown', event => {
 $('comparison-intro').addEventListener('cancel', event => {
   event.preventDefault();
   closeComparisonIntro();
+});
+
+$("compare-swap").addEventListener("click", () => {
+  const reversed = $("compare-stage").classList.toggle("is-reversed");
+  $("compare-swap").setAttribute("aria-pressed", String(reversed));
+  setCompareMode("reveal");
+  const oldYear = $("compare-old-year"), newYear = $("compare-new-year");
+  [oldYear.textContent, newYear.textContent] = [newYear.textContent, oldYear.textContent];
+  window.GusuLog?.record("comparison_swap", {reversed, surface:"studio"});
 });

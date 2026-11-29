@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" />
   <link rel="stylesheet" href="vendor/maplibre-gl.css" />
   <link rel="stylesheet" href="style.css?v=26" />
-  <link rel="stylesheet" href="trail.css?v=18" />
+  <link rel="stylesheet" href="trail.css?v=19" />
   <link rel="stylesheet" href="postcard.css?v=6" />
 </head>
 <body>
@@ -371,6 +371,7 @@
             <button data-compare-mode="lens" type="button">Time lens</button>
             <button data-compare-mode="blink" type="button">Flashback</button>
           </div>
+          <button id="compare-swap" class="studio-icon-btn" type="button" aria-pressed="false">交换左右古今</button>
           <button id="compare-fullscreen" class="studio-icon-btn" type="button" aria-label="View comparison full screen">↗ Full screen</button>
         </div>
         <div class="time-rail" aria-label="Photograph timeline"><b id="compare-old-year"></b><span><i></i><i></i></span><b id="compare-new-year"></b></div>
@@ -453,15 +454,22 @@
       <button id="gusu-ar-reset" class="trail-btn" type="button" hidden>重新放置</button>
     </div>
   </section>
+  <aside class="research-log-controls" aria-label="体验行为记录">
+    <label><input id="research-log-enabled" type="checkbox"> 开启体验行为记录（仅存此浏览器，可随时关闭或清空）</label>
+    <span>记录操作、时间和点位编号，不记录照片、笔记正文或精确位置。</span>
+    <div><button id="research-log-export" class="trail-btn" type="button">导出行为日志</button><button id="research-log-clear" class="trail-btn" type="button">清空日志</button></div>
+    <p id="research-log-status" role="status"></p>
+  </aside>
   <footer><span>GUSU HISTORIC PHOTOGRAPH FIELD PROJECT</span><span>现代重拍 © 古城阳面 · 仅限 HER Lab 教学及学生毕业成果使用</span></footer>
   <script src="vendor/maplibre-gl.js"></script>
-  <script src="app.js?v=33"></script>
+  <script src="research-log.js?v=1"></script>
+  <script src="app.js?v=34"></script>
   <script src="trail-data.js?v=3"></script>
   <script src="spatial-ar.js?v=1"></script>
   <script src="postcard-print.js?v=6"></script>
   <script src="postcard-scan.js?v=4"></script>
   <script src="postcard-ar.js?v=9"></script>
-  <script src="trail.js?v=24"></script>
+  <script src="trail.js?v=25"></script>
 </body>
 </html>
 
