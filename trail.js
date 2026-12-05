@@ -468,6 +468,7 @@
     const photoLocked = mode === "field" && walks.length && !fieldWalk;
     content.innerHTML = `<div class="trail-dialog-head"><div><p class="trail-kicker">${status === "field" ? "现场已点亮" : status === "preview" ? "已线上探索" : "姑苏寻影地图"}</p>
       <h2 id="trail-dialog-title" tabindex="-1">${place.cn}</h2></div><button type="button" class="trail-dialog-close" data-action="close" aria-label="关闭">×</button></div>
+      ${window.GusuReader.markup('place-' + id, [place.cn, (trailClues[id] || postcardScenes[id])?.prompt || place.shotTip], {observation:true})}
       ${photoLocked ? `<figure class="adventure-place-preview"><img src="${place.nowPhoto}" alt="${place.cn}今日街景"></figure><p class="adventure-lock">${route?.ids.includes(id) && id === nextStop() ? '到达附近后，解锁本站观察挑战。' : '按照路线完成前面的站点后，开启本站探索。'}</p>` : `<figure class="trail-card-archive"><img src="${place.oldPhoto}" alt="${place.cn}历史照片"><figcaption>${place.oldCredit}</figcaption></figure>`}
       <div class="trail-actions">
         ${fieldWalk ? `<button type="button" class="trail-btn trail-primary" data-card="${id}" data-walk="${fieldWalk.id}" data-kind="field">查看现场卡片</button>` : ""}
@@ -491,6 +492,7 @@
 
   function openTask(id) {
     if (!canOpen(id)) return;
+    window.GusuReader?.stop();
     task = { route, mode, id };
     const saved = trip().cards[id];
     if (saved) {
@@ -508,6 +510,7 @@
     content.innerHTML = `<div class="trail-dialog-head"><div><p class="trail-kicker">${labelFor(mode)} · 第 ${route.ids.indexOf(id) + 1} 站 · ${clue.type}</p>
       <h2 id="trail-dialog-title" tabindex="-1">${field ? "看看今天的" + place.cn : clue.title}</h2><p>${place.cn}</p></div><button type="button" class="trail-dialog-close" data-action="close" aria-label="关闭">×</button></div>
       <p class="trail-task-prompt">${field ? "先停在安全的位置，带着下面的问题看看现场。完成观察后，打开古今对照，留下你的发现。" : clue.prompt}</p>
+      ${window.GusuReader.markup('observe-' + id, ['先停在安全位置，听完提示后可以暂时不看屏幕。', place.cn, clue.prompt, observation.question, '给自己一点时间看看周围，准备好后再回到页面回答。'], {observation:true})}
       ${field ? `<ol class="adventure-task-steps" aria-label="本站探索步骤"><li class="is-current">01 现场观察</li><li>02 古今对照</li><li>03 收集记忆</li></ol>
       <section id="postcard-quiz" class="postcard-task-panel adventure-question">
         <p class="trail-kicker">抬头找找 · 本站挑战</p><p>${clue.prompt}</p><h3>${observation.question}</h3>
@@ -524,7 +527,7 @@
         <figure id="trail-modern"><img ${field ? "data-src" : "src"}="${place.nowPhoto}" alt="${place.cn}现代重拍"><figcaption>${place.nowCredit}</figcaption></figure></div>
       ${field ? "" : `<p class="trail-note trail-photo-hint">找到细节了吗？点照片里的标记看看。</p><div class="trail-actions"><button type="button" class="trail-btn" data-action="reveal">揭示照片线索</button>
         <button type="button" class="trail-btn" data-action="postcard-gallery" data-scan-place="${id}">扫描明信片</button></div>`}
-      <section id="trail-reveal" class="trail-reveal" hidden><p class="trail-kicker">你发现了 / DISCOVERED</p><h3 tabindex="-1">${clue.label}</h3><p>${clue.story}</p>
+      <section id="trail-reveal" class="trail-reveal" hidden><p class="trail-kicker">你发现了 / DISCOVERED</p><h3 tabindex="-1">${clue.label}</h3><p>${clue.story}</p>${window.GusuReader.markup("story-" + id, [place.cn, clue.story])}
       ${field ? '<div id="trail-camera-options" class="trail-actions" hidden><button type="button" class="trail-btn" data-action="spatial-ar">空间 AR 放置旧照</button><button type="button" class="trail-btn" data-action="camera">手动叠加</button></div><p id="trail-ar-status" class="trail-note" tabindex="-1" role="status"></p>' : ""}
       ${window.GusuFieldRecord.markup()}
       <div class="trail-actions"><button type="button" class="trail-btn trail-primary" data-action="collect">保存发现卡</button><button type="button" class="trail-btn" data-action="collect-skip">暂不记录，收下卡片</button></div><p id="trail-dialog-status" role="status"></p></section>`;
@@ -573,6 +576,7 @@
   }
 
   function revealTask(showPhotos = true) {
+    window.GusuReader?.stop();
     stopPostcardScan();
     revealed = true;
     content.querySelectorAll('.adventure-task-steps li').forEach((step, index) => {
@@ -695,7 +699,7 @@
     content.innerHTML = `<div class="trail-dialog-head"><div><p class="trail-kicker">${justCollected ? "新卡片已入册" : "历史卡片"} · ${labelFor(kind)} · ${formatDay(record.date)}</p>
       <h2 id="trail-dialog-title" tabindex="-1">${place.cn}</h2><p>${clue.label}</p></div><button type="button" class="trail-dialog-close" data-action="close" aria-label="关闭">×</button></div>
       <figure class="trail-card-archive"><img src="${place.oldPhoto}" alt="${place.cn}历史照片"><span class="trail-card-seal" aria-hidden="true">${kind === "field" ? "现场寻得" : "线上寻得"}</span><figcaption>${place.oldCredit}</figcaption></figure>
-      <p class="trail-card-story">${clue.story}</p><p id="trail-personal-note" class="trail-personal-note" hidden></p><section id="trail-personal-media" class="field-record" hidden aria-label="我的现场记录"></section>${record.note || record.mediaKey ? '<button type="button" class="trail-text-btn" data-action="delete-discovery">删除我的记录</button>' : ""}<p class="trail-note">${kind === "field" ? (trip(walk, kind).arrivalMethods?.[id] === "observation" ? "现场观察题解锁" : trip(walk, kind).arrivalMethods?.[id] === "gps" ? "GPS 附近到站解锁" : "现场探索记录") : "线上体验记录"} · 个人内容仅存于当前浏览器</p>
+      <p class="trail-card-story">${clue.story}</p>${window.GusuReader.markup("card-" + id, [place.cn, clue.story])}<p id="trail-personal-note" class="trail-personal-note" hidden></p><section id="trail-personal-media" class="field-record" hidden aria-label="我的现场记录"></section>${record.note || record.mediaKey ? '<button type="button" class="trail-text-btn" data-action="delete-discovery">删除我的记录</button>' : ""}<p class="trail-note">${kind === "field" ? (trip(walk, kind).arrivalMethods?.[id] === "observation" ? "现场观察题解锁" : trip(walk, kind).arrivalMethods?.[id] === "gps" ? "GPS 附近到站解锁" : "现场探索记录") : "线上体验记录"} · 个人内容仅存于当前浏览器</p>
       <div class="trail-actions"><button class="trail-btn trail-primary" type="button" data-action="${justCollected ? "continue" : "close"}">${justCollected ? (nextStop(walk, kind) ? "回到路线，前往下一站" : "生成探索纪念卡") : "完成"}</button>
       <button type="button" class="trail-btn" data-archive-place="${id}">回看古今对照</button>
       <button type="button" class="trail-btn" data-action="download-card">保存卡片 ↓</button></div><p id="trail-dialog-status" role="status"></p>`;
@@ -836,6 +840,7 @@
   }
 
   function chooseRoute(walk, kind = null) {
+    window.GusuReader?.stop();
     stopLocation();
     route = walk;
     mode = kind;

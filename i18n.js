@@ -863,6 +863,16 @@ const englishToChinese = {
  'Maximum landmark set complete.':'已完成全部对应点。', 'Inspect the transparency preview and use the aligned comparison when it looks right.':'检查透明度预览，确认后使用对齐结果。'
 };
 Object.assign(dictionary, {
+ '语音引导':'Audio guide', '▶ 朗读':'▶ Read to me', '■ 停止朗读':'■ Stop reading', '语速':'Speed', '朗读语速':'Reading speed',
+ '听完提示，抬头看看现场。':'Listen to the prompt, then look around.', '听一听这段故事。':'Listen to this story.',
+ '此浏览器暂不支持朗读，可继续阅读文字。':'Read aloud is unavailable in this browser. You can still read the text.',
+ '朗读已停止。':'Reading stopped.', '提示已读完，留一点时间观察；准备好后再回答。':'Take your time to look around. Answer when you are ready.',
+ '朗读结束，可随时再听。':'Reading complete. Listen again anytime.', '正在朗读…':'Reading…', '正在准备朗读…':'Preparing audio…',
+ '朗读未能继续，请重试或阅读文字。':'Reading could not continue. Try again or read the text.',
+ '语速已调整，点击朗读重新开始。':'Speed changed. Select Read to me to restart.',
+ '先停在安全位置，听完提示后可以暂时不看屏幕。':'Stop somewhere safe. After this prompt, you can look away from the screen.',
+ '给自己一点时间看看周围，准备好后再回到页面回答。':'Take some time to look around. Return to the page to answer when you are ready.',
+
  '更换路线':'Change route', '路线详情与工具':'Adventure details & tools', '全部站点':'All stops', '到站后开启定位，解锁观察任务。':'At the stop, enable location to unlock your observation task.',
  '盘门城楼':'Pan Gate Tower', '处影像坐标':'photo locations', '。':'.', '，':', ', '：':': ', '；':'; ',
  '我看到':'I noticed', '我的依据是':'My evidence is',

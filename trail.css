@@ -741,3 +741,13 @@ html[lang=en] .trail-map-dock {gap:8px}
 @media(max-width:680px) {
  #trail-mobile-map:has(#map-search-body:not([hidden])) .trail-mobile-map-head {visibility:hidden}
 }
+.field-reader {margin:16px 0;padding:14px 16px;background:#eaf2ed;border:1px solid #d0dfd5;border-radius:12px}
+.field-reader-controls {display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.field-reader-play {display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fffefa;min-height:46px;color:var(--trail-green);flex:1;min-width:140px}
+.field-reader-play[aria-pressed=true] {background:var(--trail-green);color:white}
+.field-reader-rate {display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap;color:var(--trail-green)}
+.field-reader-rate select {min-height:44px;padding:8px;border:1px solid #becfc3;border-radius:8px;background:#fffefa;font:inherit;color:var(--trail-green)}
+.field-reader .field-reader-hint,.field-reader .field-reader-status {font-size:12px;line-height:1.6;margin:9px 0 0;color:var(--trail-muted)}
+.field-reader-status:empty {display:none}
+.field-reader-play:disabled {opacity:.6;cursor:default}
+@media(max-width:360px) {.field-reader {padding:12px}.field-reader-controls {gap:8px}.field-reader-play {min-width:120px;font-size:12px}}
