@@ -1,7 +1,7 @@
 (() => {
   const storageKey = "gusu-trail-progress-v1";
-  const arrivalRadius = 30;
-  const maxAccuracy = 35;
+  const arrivalRadius = 20;
+  const maxAccuracy = 20;
   const byId = new Map(places.map(place => [place.id, place]));
   const routeById = new Map(trailRoutes.map(route => [route.id, route]));
   const dialog = $("trail-dialog");
@@ -28,6 +28,9 @@
   let journalMode = "all";
   let task = null;
   let revealed = false;
+  let arrivalQuiz = null;
+  let discoveryEditor = null;
+  let savingDiscovery = false;
   let cameraTask = null;
   let postcardScan = null;
   let postcardArt = null;
@@ -58,7 +61,7 @@
   const canOpen = id => Boolean(route?.ids.includes(id) && mode && (trip().cards[id] || (id === nextStop() && (mode === "preview" || trip().arrived[id]))));
   const cardRoute = (id, kind) => trailRoutes.find(walk => trip(walk, kind).cards[id]);
   const pinStatus = id => visited.has(id) || cardRoute(id, "field") ? "field" : cardRoute(id, "preview") ? "preview" : "";
-  const formatDay = date => new Intl.DateTimeFormat("zh-CN", { dateStyle: "medium" }).format(new Date(date));
+  const formatDay = date => new Intl.DateTimeFormat(globalThis.GusuI18n?.locale || "en-GB", { dateStyle: "medium" }).format(new Date(date));
 
   function writeProgress(last, update) {
     const current = readProgress();
@@ -91,6 +94,8 @@
   }
 
   function renderWorkspace(fit = false) {
+    $("trails").classList.toggle("trail-route-selected", Boolean(route));
+    workspace.classList.toggle("trail-has-session", Boolean(mode));
     if (!route) {
       workspace.hidden = true;
       refreshMap(fit);
@@ -100,22 +105,23 @@
     const done = mode ? count(route, mode) : 0;
     const length = route.ids.length;
     const next = mode ? nextStop() : null;
-    $("trail-session-head").innerHTML = `<div><p class="trail-kicker">路线 ${route.number} / ${mode ? labelFor(mode) : "路线预览"}</p>
-      <h3 id="trail-workspace-title" tabindex="-1">${route.name}</h3><p>${route.area} · ${length} 站 · 预计 ${route.duration}（含观察）</p></div>
+    $("trail-session-head").innerHTML = `<figure class="adventure-cover"><img src="${byId.get(route.cover).nowPhoto}" alt="${route.name}沿途街景"><figcaption>${route.area}</figcaption><span>主题探索 · ${length} 站</span></figure><div class="adventure-intro"><p class="trail-kicker">路线 ${route.number} / ${mode ? labelFor(mode) : "路线预览"}</p>
+      <h3 id="trail-workspace-title" tabindex="-1">${route.name}</h3><p>${route.area} · ${length} 站 · 预计 ${route.duration}（含观察）</p><p class="adventure-description">${route.description}</p><div class="adventure-tags"><span>历史影像</span><span>现场观察</span><span>按站点顺序探索</span></div></div>
       <div class="trail-session-controls">
       <a class="trail-btn trail-mobile-map-link" href="#trail-mobile-map">↑ 返回地图</a>
       <button type="button" class="trail-btn" data-print-route="${route.id}">打印路线明信片</button>
       ${mode ? `<span class="trail-meter"><progress max="${length}" value="${done}" aria-label="路线进度"></progress><b>${done} / ${length} 站</b></span>
       <button type="button" class="trail-btn" data-action="pause">暂停探索</button>`
       : `<button type="button" class="trail-btn trail-primary" data-mode="field">${count(route, "field") || route.ids.some(id => trip(route, "field").arrived[id]) ? "继续现场漫步" : "开始现场漫步"}</button>
-      <button type="button" class="trail-btn" data-mode="preview">${count(route, "preview") ? "继续线上体验" : "先在线上体验"}</button>`}</div>`;
+      <button type="button" class="trail-btn" data-mode="preview">${count(route, "preview") ? "继续线上体验" : "先在线上体验"}</button>`}</div><div class="adventure-progress"><div><b>${mode ? `已收集 ${done} / ${length} 张记忆卡` : '带着一个问题，走进今天的街巷'}</b><span>${mode ? Math.round(done / length * 100) + '%' : '每站一次发现'}</span></div><progress max="${length}" value="${done}" aria-label="记忆卡收集进度"></progress><p>${mode ? (done === length ? '沿途发现已汇成你的探索记录。' : '完成观察与对照后收集本站记忆卡，点亮下一站。') : '到达现场 → 抬头观察 → 古今对照 → 收集记忆'}</p></div>`;
 
-    $("trail-stops").innerHTML = `<p class="trail-kicker">沿途站点</p><ol class="trail-stops">${route.ids.map((id, index) => {
+    $("trail-stops").innerHTML = `<details id="trail-stop-list" ${mobileLayout.matches ? "" : "open"}><summary class="mobile-stop-summary">全部站点 · ${length}<span aria-hidden="true">⌄</span></summary><p class="trail-kicker">${mode ? '我的探索站点' : '沿途会发现什么'}</p><ol class="trail-stops adventure-stops">${route.ids.map((id, index) => {
       const complete = mode && trip().cards[id];
-      const state = complete ? "已收集" : id === next ? (canOpen(id) ? "线索已解锁" : "前往此站") : mode ? "待解锁" : trailClues[id].type;
-      return `<li class="${id === next ? "trail-next" : ""}"><span class="trail-stop-number">${complete ? "✓" : String(index + 1).padStart(2, "0")}</span>
-        <span>${name(id)}</span><small>${state}</small>${complete ? `<button class="trail-text-btn" type="button" data-clue="${id}">看卡片</button>` : ""}</li>`;
-    }).join("")}</ol>`;
+      const active = id === next;
+      const place = byId.get(id);
+      const state = complete ? "已收集记忆卡" : active ? (canOpen(id) ? "已到站 · 开始观察" : "下一站 · 到站解锁") : mode ? "待探索" : "查看地点";
+      return `<li class="${active ? "trail-next" : ""} ${complete ? 'is-complete' : ''}"><button type="button" class="adventure-stop" data-stop-place="${id}" aria-label="${name(id)}，${state}"><img src="${place.nowPhoto}" alt="" loading="lazy"><span class="adventure-stop-shade"></span><span class="adventure-stop-index">${complete ? "✓" : String(index + 1).padStart(2, "0")}</span><span class="adventure-stop-copy"><small>${state}</small><strong>${name(id)}</strong><span>${trailClues[id].type} · ${trailClues[id].title}</span></span><span class="adventure-stop-arrow" aria-hidden="true">↗</span></button></li>`;
+    }).join("")}</ol></details>`;
     renderCurrent(next);
     refreshMap(fit);
   }
@@ -123,15 +129,17 @@
   function renderCurrent(next) {
     const panel = $("trail-current");
     if (!mode) {
-      panel.innerHTML = `<p class="trail-note">出发前可打印明信片，带到现场对照。约 ${arrivalRadius} 米内且定位精度足够时可打开本站任务。</p>`;
+      panel.innerHTML = `<p class="trail-note">出发前可打印明信片，带到现场对照。约 ${arrivalRadius} 米内且定位精度足够时可打开本站任务；定位不准可用现场观察题解锁。站位与通行请以现场为准。</p>`;
     } else if (!next) {
       panel.innerHTML = `<div class="trail-current-box"><p class="trail-kicker">探索完成</p><h4>${mode === "field" ? "你走完了这条路线。" : "你读完了这条路线。"}</h4><p>${route.ids.length} 站 · ${route.ids.length} 张历史卡片</p><button class="trail-btn trail-primary" type="button" data-summary="${route.id}" data-kind="${mode}">查看探索记录 →</button></div>`;
     } else {
       const place = byId.get(next);
       const unlocked = canOpen(next);
-      panel.innerHTML = `<div class="trail-current-box"><p class="trail-kicker">${unlocked ? (mode === "field" ? "已抵达 · 发现一条线索" : "线上 · 等待你的观察") : "下一站 · 到点解锁"}</p>
-        <h4>${place.cn}</h4><p>${unlocked ? (mode === "field" ? "先看看现场，再打开本站任务。" : trailClues[next].type + " · " + trailClues[next].title) : "走到照片的拍摄点附近，线索将自动解锁。"}</p>
-        <div class="trail-actions">${unlocked ? `<button class="trail-btn trail-primary" type="button" data-clue="${next}">查看历史线索</button>` : `<button class="trail-btn trail-primary" type="button" data-action="locate">${watchId === null ? "开启定位" : "重新定位"}</button>`}
+      panel.innerHTML = `<div class="trail-current-box"><p class="trail-kicker">${unlocked ? (mode === "field" ? "到站入口已解锁" : "线上 · 等待你的观察") : "下一站 · 到点解锁"}</p>
+        <h4>${place.cn}</h4><p class="trail-current-description">${unlocked ? (mode === "field" ? "先看看现场，再打开本站任务。" : trailClues[next].type + " · " + trailClues[next].title) : "到观察点附近后，解锁本站挑战。先抬头寻找旧照的方向，再用一次发现收集记忆卡。请在可安全停留的位置探索。"}</p>
+        <p class="mobile-current-hint">${unlocked ? "先看看现场，再打开本站任务。" : "到站后开启定位，解锁观察任务。"}</p>
+        <div class="trail-actions">${unlocked ? `<button class="trail-btn trail-primary" type="button" data-clue="${next}">${mode === "field" ? "开始本站观察" : "查看历史线索"}</button>` : `<button class="trail-btn trail-primary" type="button" data-action="locate">${watchId === null ? "开启定位" : "重新定位"}</button>`}
+        ${mode === "field" && !unlocked ? '<button type="button" class="trail-btn" data-action="arrival-quiz">我已在现场，定位不准</button>' : ""}
         ${mode === "field" ? '<a class="trail-btn" id="trail-directions" target="_blank" rel="noreferrer">百度地图 ↗</a>' : ""}</div></div>`;
     }
     renderLocation();
@@ -409,11 +417,12 @@
       }, 15000);
       updatePositionPin();
       if (id && fix.accuracy <= maxAccuracy && distanceMeters(fix, byId.get(id)) <= arrivalRadius) {
-        const saved = writeProgress({ id: route.id, mode }, record => { record.arrived[id] = new Date().toISOString(); });
+        const saved = writeProgress({ id: route.id, mode }, record => { record.arrived[id] = new Date().toISOString(); record.arrivalMethods ||= {}; record.arrivalMethods[id] = "gps"; });
         if (!saved) {
           stopLocation("无法保存到点记录。请检查浏览器存储设置后重试。");
         } else {
           stopLocation("已抵达 " + name(id) + "，可以打开历史线索。");
+          window.GusuLog?.record("arrival_unlock", {place:id, action:"gps", mode});
           renderWorkspace();
         }
       }
@@ -433,6 +442,7 @@
   }
 
   function openPlaceComparison(place) {
+    window.GusuFieldRecord.dispose();
     content.innerHTML = `<div class="trail-dialog-head"><div><p class="trail-kicker">古今对照</p><h2 id="trail-dialog-title" tabindex="-1">${place.cn}</h2></div><button type="button" class="trail-dialog-close" data-action="close" aria-label="关闭">×</button></div>
       <p class="trail-note">拖动中间的分界线，对照同一地点的过去与今天。</p>
       <div class="place-comparison" style="--split:50%"><img src="${place.nowPhoto}" alt="${place.cn}今日重拍"><img class="place-comparison-old" src="${place.oldPhoto}" alt="${place.cn}历史照片"><span class="place-split-line" aria-hidden="true"></span><span class="place-era past">旧影</span><span class="place-era now">今景</span><input type="range" min="0" max="100" value="50" aria-label="调整古今照片分界线" data-place-comparison></div>
@@ -458,7 +468,7 @@
     const photoLocked = mode === "field" && walks.length && !fieldWalk;
     content.innerHTML = `<div class="trail-dialog-head"><div><p class="trail-kicker">${status === "field" ? "现场已点亮" : status === "preview" ? "已线上探索" : "姑苏寻影地图"}</p>
       <h2 id="trail-dialog-title" tabindex="-1">${place.cn}</h2></div><button type="button" class="trail-dialog-close" data-action="close" aria-label="关闭">×</button></div>
-      ${photoLocked ? '<p>到站后，带着纸卡对照现场，或通过观察题解锁旧照。</p>' : `<figure class="trail-card-archive"><img src="${place.oldPhoto}" alt="${place.cn}历史照片"><figcaption>${place.oldCredit}</figcaption></figure>`}
+      ${photoLocked ? `<figure class="adventure-place-preview"><img src="${place.nowPhoto}" alt="${place.cn}今日街景"></figure><p class="adventure-lock">${route?.ids.includes(id) && id === nextStop() ? '到达附近后，解锁本站观察挑战。' : '按照路线完成前面的站点后，开启本站探索。'}</p>` : `<figure class="trail-card-archive"><img src="${place.oldPhoto}" alt="${place.cn}历史照片"><figcaption>${place.oldCredit}</figcaption></figure>`}
       <div class="trail-actions">
         ${fieldWalk ? `<button type="button" class="trail-btn trail-primary" data-card="${id}" data-walk="${fieldWalk.id}" data-kind="field">查看现场卡片</button>` : ""}
         ${previewWalk ? `<button type="button" class="trail-btn" data-card="${id}" data-walk="${previewWalk.id}" data-kind="preview">查看线上卡片</button>` : ""}
@@ -466,6 +476,16 @@
         ${photoLocked ? "" : `<button type="button" class="trail-btn" data-action="postcard-gallery" data-scan-place="${id}">扫描明信片</button>`}
         ${photoLocked ? "" : `<button type="button" class="trail-btn" data-archive-place="${id}">古今照片对照</button>`}
       </div>`;
+    showDialog();
+  }
+
+  function openArrivalQuiz() {
+    const id = nextStop();
+    if (mode !== "field" || !id || canOpen(id)) return;
+    stopLocation("定位已暂停，可通过现场观察解锁。");
+    arrivalQuiz = {id, routeId:route.id, attempts:0};
+    const observation = trailObservations[id], clue = trailClues[id];
+    content.innerHTML = `<div class="trail-dialog-head"><div><p class="trail-kicker">定位恢复 · 现场观察</p><h2 id="trail-dialog-title" tabindex="-1">${name(id)}</h2></div><button type="button" class="trail-dialog-close" data-action="close" aria-label="关闭">×</button></div><p>${clue.prompt}</p><h3>${observation.question}</h3><div class="postcard-choices">${observation.choices.map((choice,i) => `<button type="button" class="trail-btn" data-arrival-answer="${i}">${choice}</button>`).join("")}</div><p id="arrival-answer-status" role="status" aria-live="polite"></p><div class="trail-actions"><button type="button" class="trail-btn" data-action="arrival-unavailable">现场看不清，先看古今对照</button></div><p class="trail-note">答对可继续 AR；此入口记录为观察题解锁，不是 GPS 到场验证。</p>`;
     showDialog();
   }
 
@@ -477,6 +497,8 @@
       openCard(route, mode, id);
       return;
     }
+    window.GusuFieldRecord.dispose();
+    discoveryEditor = null;
     revealed = false;
     const place = byId.get(id);
     const clue = trailClues[id];
@@ -485,17 +507,17 @@
     const [x, y, width, height] = clue.region;
     content.innerHTML = `<div class="trail-dialog-head"><div><p class="trail-kicker">${labelFor(mode)} · 第 ${route.ids.indexOf(id) + 1} 站 · ${clue.type}</p>
       <h2 id="trail-dialog-title" tabindex="-1">${field ? "看看今天的" + place.cn : clue.title}</h2><p>${place.cn}</p></div><button type="button" class="trail-dialog-close" data-action="close" aria-label="关闭">×</button></div>
-      <p class="trail-task-prompt">${field ? "先抬头看看眼前的街景，再用纸卡找一处可以对照的细节。" : clue.prompt}</p>
-      ${field ? `<div class="postcard-field-actions">
-        <button type="button" class="trail-btn trail-primary" data-action="scan-postcard">AR 扫明信片 <small>对照后扫正面旧照</small></button>
-        <button type="button" class="trail-btn" data-action="paper-observed">我已用纸卡对照 <small>直接查看故事</small></button>
-        <button type="button" class="trail-btn" data-action="show-observation">没带纸卡 <small>观察题解锁老照片</small></button>
-      </div>
-      <section id="postcard-quiz" class="postcard-task-panel" hidden>
-        <p><strong>${observation.question}</strong></p>
+      <p class="trail-task-prompt">${field ? "先停在安全的位置，带着下面的问题看看现场。完成观察后，打开古今对照，留下你的发现。" : clue.prompt}</p>
+      ${field ? `<ol class="adventure-task-steps" aria-label="本站探索步骤"><li class="is-current">01 现场观察</li><li>02 古今对照</li><li>03 收集记忆</li></ol>
+      <section id="postcard-quiz" class="postcard-task-panel adventure-question">
+        <p class="trail-kicker">抬头找找 · 本站挑战</p><p>${clue.prompt}</p><h3>${observation.question}</h3>
         <div class="postcard-choices">${observation.choices.map((choice, index) => `<button type="button" class="trail-btn" data-observation="${index}">${choice}</button>`).join("")}</div>
         <p class="trail-note" id="postcard-quiz-status" role="status"></p>
-      </section>${postcardScannerMarkup(clue, true)}` : ""}
+      </section><div class="postcard-field-actions">
+        <button type="button" class="trail-btn" data-action="scan-postcard">用明信片探索 AR <small>可选体验</small></button>
+        <button type="button" class="trail-btn" data-action="paper-observed">现场看不清，直接看古今对照 <small>继续观察与记录</small></button>
+        <button type="button" class="trail-btn" data-action="show-observation">回到观察题 <small>带着问题看现场</small></button>
+      </div>${postcardScannerMarkup(clue, true)}` : ""}
       <div class="trail-comparison" id="trail-comparison" ${field ? "hidden" : ""}><figure><div class="trail-marked-photo"><img ${field ? "data-src" : "src"}="${place.oldPhoto}" alt="${place.cn}历史照片">
         <button type="button" class="trail-region" data-action="reveal" aria-label="查看照片里的线索" aria-controls="trail-reveal" aria-expanded="false" style="--x:${x}%;--y:${y}%;--w:${width}%;--h:${height}%"><span aria-hidden="true">+</span></button>
         </div><figcaption>${place.oldCredit}</figcaption></figure>
@@ -504,8 +526,9 @@
         <button type="button" class="trail-btn" data-action="postcard-gallery" data-scan-place="${id}">扫描明信片</button></div>`}
       <section id="trail-reveal" class="trail-reveal" hidden><p class="trail-kicker">你发现了 / DISCOVERED</p><h3 tabindex="-1">${clue.label}</h3><p>${clue.story}</p>
       ${field ? '<div id="trail-camera-options" class="trail-actions" hidden><button type="button" class="trail-btn" data-action="spatial-ar">空间 AR 放置旧照</button><button type="button" class="trail-btn" data-action="camera">手动叠加</button></div><p id="trail-ar-status" class="trail-note" tabindex="-1" role="status"></p>' : ""}
-      <label for="trail-note-input">写下一句发现 <small>可选</small></label><textarea id="trail-note-input" rows="2" maxlength="140" placeholder="我注意到……"></textarea>
-      <button type="button" class="trail-btn trail-primary" data-action="collect">收下历史卡片 →</button><p id="trail-dialog-status" role="status"></p></section>`;
+      ${window.GusuFieldRecord.markup()}
+      <div class="trail-actions"><button type="button" class="trail-btn trail-primary" data-action="collect">保存发现卡</button><button type="button" class="trail-btn" data-action="collect-skip">暂不记录，收下卡片</button></div><p id="trail-dialog-status" role="status"></p></section>`;
+    discoveryEditor = window.GusuFieldRecord.mount(content.querySelector(".field-record"));
     showDialog();
   }
 
@@ -552,6 +575,10 @@
   function revealTask(showPhotos = true) {
     stopPostcardScan();
     revealed = true;
+    content.querySelectorAll('.adventure-task-steps li').forEach((step, index) => {
+      step.classList.toggle('is-current', index === 1);
+      if (index === 0) step.textContent = '✓ 已观察';
+    });
     if (showPhotos) {
       const comparison = $("trail-comparison");
       comparison.querySelectorAll("img[data-src]").forEach(image => {
@@ -660,6 +687,7 @@
   }
 
   function openCard(walk, kind, id, justCollected = false) {
+    window.GusuFieldRecord.dispose();
     task = { route: walk, mode: kind, id };
     const place = byId.get(id);
     const clue = trailClues[id];
@@ -667,10 +695,11 @@
     content.innerHTML = `<div class="trail-dialog-head"><div><p class="trail-kicker">${justCollected ? "新卡片已入册" : "历史卡片"} · ${labelFor(kind)} · ${formatDay(record.date)}</p>
       <h2 id="trail-dialog-title" tabindex="-1">${place.cn}</h2><p>${clue.label}</p></div><button type="button" class="trail-dialog-close" data-action="close" aria-label="关闭">×</button></div>
       <figure class="trail-card-archive"><img src="${place.oldPhoto}" alt="${place.cn}历史照片"><span class="trail-card-seal" aria-hidden="true">${kind === "field" ? "现场寻得" : "线上寻得"}</span><figcaption>${place.oldCredit}</figcaption></figure>
-      <p class="trail-card-story">${clue.story}</p><p id="trail-personal-note" class="trail-personal-note" hidden></p>
+      <p class="trail-card-story">${clue.story}</p><p id="trail-personal-note" class="trail-personal-note" hidden></p><section id="trail-personal-media" class="field-record" hidden aria-label="我的现场记录"></section>${record.note || record.mediaKey ? '<button type="button" class="trail-text-btn" data-action="delete-discovery">删除我的记录</button>' : ""}<p class="trail-note">${kind === "field" ? (trip(walk, kind).arrivalMethods?.[id] === "observation" ? "现场观察题解锁" : trip(walk, kind).arrivalMethods?.[id] === "gps" ? "GPS 附近到站解锁" : "现场探索记录") : "线上体验记录"} · 个人内容仅存于当前浏览器</p>
       <div class="trail-actions"><button class="trail-btn trail-primary" type="button" data-action="${justCollected ? "continue" : "close"}">${justCollected ? (nextStop(walk, kind) ? "回到路线，前往下一站" : "生成探索纪念卡") : "完成"}</button>
       <button type="button" class="trail-btn" data-archive-place="${id}">回看古今对照</button>
       <button type="button" class="trail-btn" data-action="download-card">保存卡片 ↓</button></div><p id="trail-dialog-status" role="status"></p>`;
+    if (record.mediaKey) { $("trail-personal-media").hidden = false; window.GusuFieldRecord.show($("trail-personal-media"), record.mediaKey); }
     if (record.note) {
       $("trail-personal-note").hidden = false;
       $("trail-personal-note").textContent = "我的发现 · " + record.note;
@@ -706,6 +735,7 @@
   }
 
   function openSummary(walk, kind) {
+    window.GusuFieldRecord.dispose();
     task = { route: walk, mode: kind };
     const ids = walk.ids.filter(id => trip(walk, kind).cards[id]);
     content.innerHTML = `<div class="trail-dialog-head"><div><p class="trail-kicker">${labelFor(kind)} · ${ids.length === walk.ids.length ? "路线已完成" : "探索进行中"}</p>
@@ -732,23 +762,23 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = "#173c33";
       ctx.fillRect(0, 0, 900, 178);
-      const print = (str, x, y, size, color = "#173c33", width = 780) => {
+      const print = (str, x, y, size, color = "#173c33", width = 780, localize = true) => {
         ctx.font = `${size}px "Microsoft YaHei", "PingFang SC", sans-serif`;
         ctx.fillStyle = color;
-        ctx.fillText(str, x, y, width);
+        ctx.fillText(localize ? (window.GusuI18n?.t(str) || str) : str, x, y, width);
       };
       const paragraph = (str, y) => {
         let line = "";
         ctx.font = '24px "Microsoft YaHei", "PingFang SC", sans-serif';
         for (const char of str) {
           if (char === "\n" || ctx.measureText(line + char).width > 770) {
-            print(line, 60, y, 24);
+            print(line, 60, y, 24, "#173c33", 780, false);
             y += 35;
             line = "";
           }
           if (char !== "\n") line += char;
         }
-        if (line) print(line, 60, y, 24);
+        if (line) print(line, 60, y, 24, "#173c33", 780, false);
         return y + 35;
       };
       print("GUSU FOOTPRINTS  /  我的姑苏足迹", 60, 61, 24, "#eed3a5");
@@ -776,9 +806,9 @@
           ctx.drawImage(image, (900 - image.width * ratio) / 2, 244, image.width * ratio, image.height * ratio);
           print(place.oldCredit, 60, 733, 20);
           print(trailClues[id].label, 60, 781, 31);
-          const y = paragraph(trailClues[id].story, 826);
+          const y = paragraph(window.GusuI18n?.t(trailClues[id].story) || trailClues[id].story, 826);
           const note = trip(walk, kind).cards[id].note;
-          if (note) paragraph("我的发现 · " + note.replace(/\s+/g, " "), y + 11);
+          if (note) paragraph((window.GusuI18n?.t("我的发现 · ") || "我的发现 · ") + note.replace(/\s+/g, " "), y + 11);
         } else {
           const y = 490 + index * 142;
           drawCover(ctx, image, 60, y, 182, 107);
@@ -810,13 +840,17 @@
     route = walk;
     mode = kind;
     showRouteOnMap = true;
+    workspace.classList.remove("is-expanded");
+    const infoButton = workspace.querySelector('[data-action="route-info"]');
+    infoButton?.setAttribute("aria-expanded", "false");
     $("trails").hidden = false;
     $("trail-journal").hidden = true;
     const saved = writeProgress({ id: route.id, mode });
     renderOptions();
     renderWorkspace(true);
     if (!saved) locationStatus.textContent = "浏览器存储不可用，本次选择无法在刷新后恢复。";
-    workspace.scrollIntoView({ block: "start" });
+    if (mobileLayout.matches) $("trails").scrollTop = 0;
+    else workspace.scrollIntoView({ block: "start" });
     $("trail-workspace-title").focus({ preventScroll: true });
   }
 
@@ -833,7 +867,10 @@
     showPage("home");
     mapView?.resize();
     workspace.scrollIntoView({ block: "start" });
-    if (openClue && task === returnTask) showDialog();
+    if (openClue && task === returnTask) {
+      if (content.querySelector(".field-record")) discoveryEditor = window.GusuFieldRecord.mount(content.querySelector(".field-record"));
+      showDialog();
+    }
   }
 
   async function openSpatialAR() {
@@ -844,6 +881,7 @@
     dialog.close();
     const result = await spatialAR.start(place);
     if (task !== currentTask || pages.home.classList.contains("hidden")) return;
+    if (content.querySelector(".field-record")) discoveryEditor = window.GusuFieldRecord.mount(content.querySelector(".field-record"));
     showDialog();
     const status = $("trail-ar-status");
     status.textContent = result.message || (result.placed ? "已返回历史线索。点照片上的标记，记录你看到的变化。" : "");
@@ -853,6 +891,12 @@
   function perform(action, button) {
     window.GusuLog?.record("trail_action", {action, mode: task?.mode || mode, place: task?.id});
     switch (action) {
+      case "choose-another-route": openPanel("trails"); break;
+      case "route-info": {
+        const expanded = workspace.classList.toggle("is-expanded");
+        button.setAttribute("aria-expanded", String(expanded));
+        break;
+      }
       case "map-scope":
         showRouteOnMap = !showRouteOnMap;
         refreshMap(true);
@@ -905,7 +949,9 @@
       case "open-scanned-story":
         if (postcardRecognized) revealTask();
         break;
-      case "paper-observed": revealTask(false); break;
+      case "paper-observed":
+        window.GusuLog?.record("ar_alternative", {place:task?.id, action:"comparison"});
+        revealTask(); break;
       case "show-observation":
         stopPostcardScan();
         $("postcard-quiz").hidden = false;
@@ -918,22 +964,47 @@
         dialog.close();
         startField(trailClues[task.id]);
         break;
-      case "collect": {
-        if (!task || !revealed || task.route !== route || task.mode !== mode || task.id !== nextStop() || !canOpen(task.id)) return;
-        const id = task.id;
-        const note = $("trail-note-input").value.trim();
-        if (!writeProgress({ id: route.id, mode }, record => {
-          record.cards[id] ||= { date: new Date().toISOString(), note };
-        })) {
-          $("trail-dialog-status").textContent = "无法保存卡片。请检查浏览器存储设置后重试。";
-          return;
-        }
-        justLit = id;
-        journalMode = mode;
-        renderOptions();
-        renderWorkspace();
-        renderJournal();
-        openCard(route, mode, id, true);
+      case "arrival-quiz": openArrivalQuiz(); break;
+      case "arrival-unavailable":
+        arrivalQuiz = null;
+        openPlaceComparison(byId.get(nextStop()));
+        break;
+      case "delete-discovery": {
+        const walk = task.route, kind = task.mode, id = task.id;
+        const stored = readProgress(), record = stored.trips[key(walk, kind)]?.cards[id];
+        if (!record) break;
+        button.disabled = true;
+        (async () => {
+          try {
+            const oldKey = record.mediaKey;
+            record.note = ""; record.mediaKey = null; record.recordKind = "skipped";
+            localStorage.setItem(storageKey, JSON.stringify(stored)); Object.assign(progress, stored);
+            if (oldKey) await window.GusuFieldRecord.remove(oldKey);
+            openCard(walk, kind, id);
+          } catch { button.disabled = false; $("trail-dialog-status").textContent = "删除未完成，请检查浏览器存储后重试。"; }
+        })();
+        break;
+      }
+      case "collect":
+      case "collect-skip": {
+        if (savingDiscovery || !task || !revealed || task.route !== route || task.mode !== mode || task.id !== nextStop() || !canOpen(task.id)) return;
+        const currentTask = task, id = task.id, skip = action === "collect-skip";
+        const mediaKey = `${route.id}:${mode}:${id}:${Date.now()}`;
+        savingDiscovery = true; button.disabled = true;
+        (async () => {
+          try {
+            const discovery = skip ? {note:"", recordKind:"skipped", mediaKey:null} : await discoveryEditor.save(mediaKey);
+            if (task !== currentTask || !dialog.open) { if (discovery.mediaKey) await window.GusuFieldRecord.remove(discovery.mediaKey); return; }
+            if (!writeProgress({id:route.id, mode}, record => { record.cards[id] ||= {date:new Date().toISOString(), ...discovery}; })) {
+              if (discovery.mediaKey) await window.GusuFieldRecord.remove(discovery.mediaKey);
+              throw new Error("无法保存发现卡，请检查浏览器存储设置后重试。");
+            }
+            window.GusuLog?.record("discovery_saved", {place:id, mode, action:discovery.recordKind});
+            window.GusuFieldRecord.dispose();
+            justLit = id; journalMode = mode; renderOptions(); renderWorkspace(); renderJournal(); openCard(route, mode, id, true);
+          } catch (error) { if (task === currentTask && $("trail-dialog-status")) $("trail-dialog-status").textContent = error.message || "媒体未能保存，请重试。"; }
+          finally { savingDiscovery = false; button.disabled = false; }
+        })();
         break;
       }
       case "continue":
@@ -972,6 +1043,7 @@
       chooseRoute(route, data.mode);
       if (data.mode === "field") startLocation();
     }
+    if (data.stopPlace) openMapPlace(byId.get(data.stopPlace));
     if (data.clue) openTask(data.clue);
     if (data.printRoute) printTrailPostcards(routeById.get(data.printRoute), id => byId.get(id), button);
     if (data.resumeWalk) {
@@ -1002,6 +1074,21 @@
     }
     if (button.dataset.comparisonBack) openMapPlace(byId.get(button.dataset.comparisonBack));
     if (button.dataset.clusterPlace) openMapPlace(byId.get(button.dataset.clusterPlace));
+    if (button.dataset.arrivalAnswer !== undefined && arrivalQuiz && mode === "field" && route?.id === arrivalQuiz.routeId && nextStop() === arrivalQuiz.id) {
+      const id = arrivalQuiz.id, correct = Number(button.dataset.arrivalAnswer) === trailObservations[id].answer;
+      window.GusuLog?.record("observation_answer", {place:id, correct, choice:Number(button.dataset.arrivalAnswer), action:"arrival_recovery"});
+      if (correct) {
+        if (!writeProgress({id:route.id, mode}, record => { record.arrived[id] = new Date().toISOString(); record.arrivalMethods ||= {}; record.arrivalMethods[id] = "observation"; })) {
+          $("arrival-answer-status").textContent = "无法保存解锁状态，请检查浏览器存储后重试。"; return;
+        }
+        arrivalQuiz = null;
+        window.GusuLog?.record("arrival_unlock", {place:id, mode, action:"observation"});
+        renderWorkspace(); openTask(id);
+      } else {
+        arrivalQuiz.attempts++;
+        $("arrival-answer-status").textContent = arrivalQuiz.attempts === 1 ? "再看看这个方向：" + trailClues[id].prompt : "请重点观察“" + trailClues[id].label + "”。如果被遮挡，可以先看古今对照。";
+      }
+    }
     if (button.dataset.observation !== undefined && task?.mode === "field") {
       window.GusuLog?.record("observation_answer", {place: task.id, correct: Number(button.dataset.observation) === trailObservations[task.id].answer, choice: Number(button.dataset.observation)});
       if (Number(button.dataset.observation) === trailObservations[task.id].answer) revealTask();
@@ -1018,7 +1105,7 @@
     }
     if (button.dataset.action) perform(button.dataset.action, button);
   });
-  dialog.addEventListener("close", stopPostcardScan);
+  dialog.addEventListener("close", () => { stopPostcardScan(); window.GusuFieldRecord.dispose(); arrivalQuiz = null; });
   dialog.addEventListener("keydown", event => {
     if (event.target.id === "postcard-scene-choice" && event.key === "Enter") {
       event.preventDefault();
@@ -1059,6 +1146,8 @@
   document.addEventListener("gusu:archive-visits", () => refreshMap());
   mobileLayout.addEventListener("change", () => {
     mountMap();
+    const stops = $("trail-stop-list");
+    if (stops) stops.open = !mobileLayout.matches;
     refreshMap(true);
   });
 

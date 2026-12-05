@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <script src="i18n.js?v=2"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#f5f3ec" />
   <meta name="description" content="循着姑苏古城的历史照片，步行解锁线索，对照古今，收集个人我的足迹。" />
@@ -10,7 +11,7 @@
   <link rel="preconnect" href="https://tiles.openfreemap.org" />
   <link rel="stylesheet" href="vendor/maplibre-gl.css" />
   <link rel="stylesheet" href="style.css?v=26" />
-  <link rel="stylesheet" href="trail.css?v=19" />
+  <link rel="stylesheet" href="trail.css?v=24" />
   <link rel="stylesheet" href="postcard.css?v=6" />
 </head>
 <body>
@@ -20,6 +21,7 @@
       <span><strong>姑苏寻影</strong><small>GUSU FIELD NOTES</small></span>
     </a>
     <nav aria-label="主导航">
+      <button id="language-toggle" class="header-tool language-toggle" type="button" data-i18n-ignore aria-label="Switch to Chinese">中文</button>
       <a href="#trails" data-trail-jump>探索路线</a><a href="#trail-journal" data-trail-jump>我的足迹</a>
       <button id="guide-btn" class="header-tool" type="button" aria-label="查看古今对比示例">如何对比</button>
       <button id="collection-btn" class="progress-pill" type="button" aria-label="打开影像档案收藏"><span class="archive-label">影像收藏</span><b id="visited-count" hidden>0 / 20</b><span id="saved-count" hidden>0 saved</span></button>
@@ -71,7 +73,7 @@
           </figure>
         </section>
         <section id="trails" hidden class="trail-section" aria-labelledby="trails-title">
-          <div class="trail-panel-toolbar"><button id="trail-panel-all-points" type="button" class="trail-btn trail-primary" data-action="map-scope" hidden>返回全部点位</button><button type="button" class="trail-btn" data-close-panel>收起路线</button></div><div class="trail-heading"><div><p class="trail-kicker">探索路线</p><h2 id="trails-title">选一条路，慢慢走</h2></div><p>找一座消失的楼阁，认出老街的轮廓，或沿河看看从前的生活。</p></div>
+          <div class="trail-panel-toolbar"><button type="button" class="trail-btn mobile-route-back" data-action="choose-another-route">← 更换路线</button><button id="trail-panel-all-points" type="button" class="trail-btn trail-primary" data-action="map-scope" hidden>返回全部点位</button><button type="button" class="trail-btn" data-close-panel>收起路线</button></div><div class="trail-heading"><div><p class="trail-kicker">探索路线</p><h2 id="trails-title">选一条路，慢慢走</h2></div><p>选择一条主题路线，到现场解锁观察挑战，把沿途发现收进自己的记忆卡。</p></div>
           <div class="trail-explore-grid">
             <section id="trail-desktop-map-mount" aria-labelledby="trail-desktop-map-title">
               <div class="trail-desktop-map-head">
@@ -89,11 +91,12 @@
               <div id="trail-options" class="trail-options" aria-label="主题路线"></div>
               <button class="trail-btn postcard-atlas-entry" type="button" data-action="postcard-gallery">扫描明信片</button>
               <section id="trail-workspace" aria-labelledby="trail-workspace-title" hidden>
+                <div class="mobile-route-tools"><button type="button" class="trail-text-btn" data-action="route-info" aria-expanded="false" aria-controls="trail-session-head">路线详情与工具</button></div>
                 <div id="trail-session-head" class="trail-session-head"></div>
                 <div class="trail-station-panel">
-                  <div id="trail-stops"></div>
                   <div id="trail-current"></div>
                   <p id="trail-location" class="trail-location" role="status"></p>
+                  <div id="trail-stops"></div>
                 </div>
               </section>
             </div>
@@ -463,13 +466,14 @@
   <footer><span>GUSU HISTORIC PHOTOGRAPH FIELD PROJECT</span><span>现代重拍 © 古城阳面 · 仅限 HER Lab 教学及学生毕业成果使用</span></footer>
   <script src="vendor/maplibre-gl.js"></script>
   <script src="research-log.js?v=1"></script>
-  <script src="app.js?v=34"></script>
+  <script src="app.js?v=35"></script>
   <script src="trail-data.js?v=3"></script>
   <script src="spatial-ar.js?v=1"></script>
   <script src="postcard-print.js?v=6"></script>
   <script src="postcard-scan.js?v=4"></script>
   <script src="postcard-ar.js?v=9"></script>
-  <script src="trail.js?v=25"></script>
+  <script src="field-record.js?v=1"></script>
+  <script src="trail.js?v=29"></script>
 </body>
 </html>
 

@@ -566,3 +566,178 @@ dialog.home-example {width:min(620px,calc(100% - 32px));border:0;border-radius:1
 .research-log-controls {padding:16px 24px;border-top:1px solid var(--trail-line);font-size:14px;line-height:1.6}
 .research-log-controls label {display:block}
 .research-log-controls button {margin:8px 8px 0 0}
+.field-record { margin: 1.25rem 0; padding: 1.1rem; border: 1px solid #d7c9b7; border-radius: 14px; background: #fffdf7; }
+.field-record h3 { margin: 0 0 .7rem; }
+.field-record p, .field-record label { font-size: 1rem; line-height: 1.65; }
+.field-record [data-record-kind][aria-pressed="true"] { background: #a54b38; color: #fff; border-color: #a54b38; }
+.field-record textarea { box-sizing: border-box; width: 100%; padding: .8rem; margin: .4rem 0 .8rem; font: inherit; font-size: 1rem; border: 1px solid #cbbca8; border-radius: 8px; resize: vertical; background: white; }
+.field-record audio { display: block; width: 100%; margin: 1rem 0; }
+.field-record [hidden] { display: none !important; }
+.field-record-photo { display: block; max-width: 100%; max-height: 420px; object-fit: contain; margin: 1rem auto; border-radius: 8px; }
+.field-file { display: inline-flex; flex-direction: column; gap: .5rem; }
+.field-file input { max-width: 100%; font: inherit; font-size: 1rem; }
+.field-record [data-record-status]:empty { margin: 0; }
+/* Location-based adventures: route overview, photographic stops and visible progress. */
+#trail-session-head {padding:0;gap:0;align-items:stretch}
+.adventure-cover {position:relative;margin:0;height:200px;overflow:hidden;background:#284d43}
+.adventure-cover img {width:100%;height:100%;object-fit:cover}
+.adventure-cover::after {content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,#102f29b8)}
+.adventure-cover figcaption {position:absolute;bottom:18px;left:20px;right:20px;z-index:1;color:white;font-size:15px}
+.adventure-cover>span {position:absolute;top:16px;left:16px;padding:7px 12px;border-radius:20px;background:#fffdf3ed;font-size:12px;color:#284d43}
+.adventure-intro {padding:22px 20px 10px}
+.adventure-tags {display:flex;flex-wrap:wrap;gap:6px;margin:15px 0 0}
+.adventure-tags span {font-size:11px;padding:5px 9px;border:1px solid var(--trail-line);border-radius:20px;color:var(--trail-muted)}
+#trail-session-head .trail-session-controls {padding:12px 20px;display:flex;flex-wrap:wrap}
+#trail-session-head .trail-session-controls .trail-primary {width:100%;min-height:50px}
+#trail-session-head .trail-meter {display:none}
+.adventure-progress {padding:16px 20px 18px;background:var(--trail-wash);border-top:1px solid var(--trail-line)}
+.adventure-progress>div {display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--trail-green)}
+.adventure-progress progress {appearance:none;display:block;width:100%;height:7px;margin:12px 0;border:0;border-radius:10px;overflow:hidden;background:#d9e2d7;color:var(--trail-green)}
+.adventure-progress progress::-webkit-progress-bar {background:#d9e2d7}
+.adventure-progress progress::-webkit-progress-value {background:var(--trail-green);border-radius:10px}
+.adventure-progress progress::-moz-progress-bar {background:var(--trail-green)}
+#trail-session-head .adventure-progress p {font-size:12px;margin:0}
+.trail-stops.adventure-stops {display:grid;gap:10px}
+.trail-stops.adventure-stops li {display:block;padding:0;border:0;min-width:0}
+.adventure-stop {display:block;position:relative;width:100%;height:164px;text-align:left;border:0;border-radius:12px;overflow:hidden;background:#284d43;color:white;cursor:pointer;font:inherit;padding:0}
+.adventure-stop>img {width:100%;height:100%;object-fit:cover;transition:transform .25s}
+.adventure-stop:hover>img {transform:scale(1.035)}
+.adventure-stop:focus-visible {outline:3px solid #b56c32;outline-offset:3px}
+.adventure-stop-shade {position:absolute;inset:0;background:linear-gradient(#132b2920,#132b29d9)}
+.adventure-stop-index {position:absolute;top:12px;left:12px;display:grid;place-items:center;width:30px;height:30px;border:1px solid #ffffff9c;border-radius:50%;background:#163f345e;font-size:12px}
+.adventure-stop-copy {position:absolute;bottom:16px;left:16px;right:32px;display:flex;flex-direction:column;gap:5px}
+.trail-stops li .adventure-stop-copy small {margin:0;text-align:left;color:#e6eee3;font-size:11px;font-weight:400}
+.adventure-stop-copy strong {font-size:23px;line-height:1.3;font-weight:600}
+.adventure-stop-copy>span {font-size:12px;color:#e6eee3;font-weight:400}
+.adventure-stop-arrow {position:absolute;right:14px;bottom:20px;font-size:22px}
+.trail-next .adventure-stop {outline:2px solid #a54b38;outline-offset:2px}
+.trail-next .adventure-stop-copy small {color:#ffdec1}
+.is-complete .adventure-stop-index {background:#f2f6e9;color:#284d43}
+.adventure-task-steps {display:flex;list-style:none;padding:0;margin:20px 0;gap:6px}
+.adventure-task-steps li {flex:1;padding:10px 6px;border-bottom:2px solid var(--trail-line);font-size:12px;text-align:center;color:var(--trail-muted)}
+.adventure-task-steps .is-current {color:var(--trail-green);border-color:var(--trail-green);font-weight:700}
+.adventure-question {padding:20px;border:1px solid #cbd8c9;border-radius:12px;background:#f1f5ed}
+.adventure-question h3 {font-size:20px;line-height:1.6}
+.adventure-question .postcard-choices {display:grid;gap:10px}
+.adventure-question .postcard-choices .trail-btn {justify-content:flex-start;text-align:left;white-space:normal;background:#fffef8;min-height:48px}
+.adventure-place-preview {margin:18px 0}
+.adventure-place-preview img {width:100%;max-height:280px;object-fit:cover;border-radius:12px}
+.adventure-lock {padding:14px 16px;background:var(--trail-wash);border-radius:10px;color:var(--trail-green)}
+@media(max-width:680px) {
+ .adventure-cover {height:180px}
+ .adventure-intro {padding:20px 16px 8px}
+ #trail-session-head .trail-session-controls {padding:12px 16px}
+ .adventure-progress {padding:16px}
+ .adventure-stop {height:174px}
+ .adventure-question {padding:16px}
+}
+@media(prefers-reduced-motion:reduce) {.adventure-stop>img {transition:none}}
+/* Keep the language control available on narrow screens. */
+.site-header nav #language-toggle {display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:44px;min-height:44px;padding:8px 11px;font-size:13px;white-space:nowrap}
+html[lang=en] .adventure-stop-copy strong {font-size:20px}
+html[lang=en] .adventure-task-steps li {font-size:11px}
+html[lang=en] .trail-btn {white-space:normal}
+html[lang=en] .trail-session-head h3 {line-height:1.2}
+html[lang=en] .adventure-progress>div {flex-wrap:wrap}
+html[lang=en] .trail-map-dock {gap:8px}
+@media(max-width:680px) {
+ .site-header {gap:6px}
+ html[lang=en] .site-header .brand strong {font-size:15px}
+ html[lang=en] .site-header .brand small {font-size:8px;letter-spacing:.06em}
+ .site-header nav {gap:4px}
+ html[lang=en] .site-header .header-tool,html[lang=en] .site-header .progress-pill {font-size:11px;padding:8px}
+ html[lang=en] .trail-map-dock {grid-template-columns:1fr 1.15fr 1fr}
+ html[lang=en] .trail-map-dock .trail-btn {font-size:12px;padding:8px}
+ html[lang=en] .map-dock-tool,html[lang=en] .trail-map-dock>a {font-size:11px}
+ html[lang=en] .adventure-stop-copy strong {font-size:21px}
+}
+@media(max-width:360px) {
+ .site-header .brand {gap:6px;flex:none}
+ .site-header .brand-mark {width:28px;height:32px;font-size:20px}
+ .site-header .brand small {display:none}
+ .site-header .brand strong {white-space:nowrap;font-size:14px}
+ .site-header nav #language-toggle {min-width:36px;padding:6px;font-size:11px}
+ html[lang=en] .site-header nav #guide-btn {padding:6px;font-size:10px}
+ html[lang=en] .site-header nav #collection-btn {padding:6px;font-size:10px}
+ .map-search {top:142px}
+ html[lang=en] .trail-map-dock {display:grid;grid-template-columns:1fr 1.1fr 1fr;gap:4px;padding:8px}
+ html[lang=en] .trail-map-dock>* {min-width:0;padding:6px;font-size:10px}
+ html[lang=en] .trail-map-dock .trail-btn {padding:6px;font-size:11px}
+}
+/* Mobile adventures use a short task view; desktop keeps the full overview. */
+.mobile-route-back,.mobile-route-tools,.mobile-stop-summary {display:none}
+@media(max-width:680px) {
+ #trails.trail-route-selected>.trail-heading,
+ #trails.trail-route-selected .trail-options,
+ #trails.trail-route-selected .postcard-atlas-entry,
+ #trails.trail-route-selected #trail-panel-all-points {display:none!important}
+ #trails.trail-route-selected .mobile-route-back {display:inline-flex}
+ #trails.trail-route-selected #trail-workspace {margin-top:0}
+ .mobile-route-tools {display:flex;justify-content:flex-end;padding:8px 14px 0}
+ .mobile-route-tools button {font-size:12px;min-height:36px}
+ #trail-workspace:not(.is-expanded) .adventure-cover,
+ #trail-workspace:not(.is-expanded) .adventure-description,
+ #trail-workspace:not(.is-expanded) .adventure-tags,
+ #trail-workspace:not(.is-expanded) .adventure-intro>.trail-kicker,
+ #trail-workspace:not(.is-expanded) [data-print-route],
+ #trail-workspace:not(.is-expanded) .trail-mobile-map-link,
+ #trail-workspace:not(.is-expanded) .adventure-progress>p {display:none}
+ #trail-workspace.trail-has-session:not(.is-expanded) .trail-session-controls {display:none}
+ #trail-workspace .adventure-intro {padding:10px 16px}
+ #trail-workspace .adventure-intro h3 {font-size:22px;line-height:1.3}
+ #trail-workspace .adventure-intro>p {font-size:12px;line-height:1.5;margin-top:6px}
+ #trail-workspace .trail-session-controls {padding:4px 16px 12px}
+ #trail-workspace .trail-session-controls [data-mode=field] {order:-1}
+ #trail-workspace .trail-session-controls [data-mode=preview] {min-height:36px;padding:6px 0;border:0;background:transparent;box-shadow:none;font-size:12px}
+ #trail-workspace .adventure-progress {padding:10px 16px}
+ #trail-workspace .adventure-progress>div {font-size:12px}
+ #trail-workspace .adventure-progress progress {margin:8px 0 0}
+ #trail-workspace:not(.trail-has-session):not(.is-expanded) .adventure-progress,
+ #trail-workspace:not(.trail-has-session):not(.is-expanded) #trail-current {display:none}
+ #trail-workspace .trail-current-box {padding:14px}
+ #trail-workspace .trail-current-box>p:not(.trail-kicker) {font-size:13px;line-height:1.55;margin:8px 0}
+ #trail-workspace .trail-current-box h4 {font-size:22px;margin:6px 0}
+ #trail-location:empty {display:none}
+ #trail-stops .mobile-stop-summary {display:flex;justify-content:space-between;align-items:center;padding:14px 0;min-height:48px;box-sizing:border-box;font-size:13px;font-weight:600;color:var(--trail-green);cursor:pointer;list-style:none}
+ #trail-stops .mobile-stop-summary::-webkit-details-marker {display:none}
+ #trail-stop-list[open] .mobile-stop-summary>span {transform:rotate(180deg)}
+ #trail-stops .trail-kicker {display:none}
+ #trail-stops .adventure-stop {height:125px}
+ #trail-stops .adventure-stop-copy strong {font-size:19px}
+}
+.mobile-current-hint {display:none}
+@media(max-width:680px) {
+ /* A transformed page makes fixed panels scroll with the document. */
+ #home-page {animation:none;transform:none}
+ .trail-panel-toolbar .trail-btn {font-size:12px;padding:8px 12px;min-height:44px}
+ #trail-workspace:not(.is-expanded) .trail-current-description {display:none}
+ #trail-workspace:not(.is-expanded) .mobile-current-hint {display:block}
+}
+/* Cards grow with translated text; only the photograph sits behind the content. */
+.trail-stops .adventure-stop {display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:space-between;gap:10px;height:auto!important;min-height:174px;padding:14px;isolation:isolate}
+.trail-stops .adventure-stop>img {position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%;object-fit:cover}
+.trail-stops .adventure-stop-shade {z-index:-1;background:linear-gradient(#132b2950,#132b29ed)}
+.trail-stops .adventure-stop-index {position:static;grid-column:1;grid-row:1;box-sizing:border-box}
+.trail-stops .adventure-stop-arrow {position:static;grid-column:2;grid-row:1;align-self:center;line-height:1}
+.trail-stops .adventure-stop-copy {position:static;grid-column:1/-1;grid-row:2;min-width:0;gap:6px}
+.trail-stops .adventure-stop-copy strong,.trail-stops .adventure-stop-copy>span {overflow-wrap:anywhere;line-height:1.4}
+.trail-stops .adventure-stop-copy small {line-height:1.4}
+@media(max-width:680px) {.trail-stops .adventure-stop {min-height:164px}}
+@media(max-width:680px) {
+ .trail-mobile-map-head {top:80px;left:16px;right:16px;max-width:none;align-items:flex-start}
+ .trail-mobile-map-head>div {box-sizing:border-box;max-width:calc(100% - 136px);min-width:0;padding:12px}
+ .trail-mobile-map-head h1 {font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+ .trail-mobile-map-head p {font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+ .trail-mobile-map-head>button {position:absolute;top:100%;left:0;margin-top:8px;max-width:100%}
+ .map-search {top:80px;left:auto;right:16px;width:128px;max-width:calc(100% - 32px)}
+ .map-search-toggle {width:100%;box-sizing:border-box;padding:8px;font-size:12px;min-height:44px}
+ .map-search:has(#map-search-body:not([hidden])) {width:calc(100% - 32px)}
+ .map-search:has(#map-search-body:not([hidden])) .map-search-toggle {width:128px;margin-left:auto}
+}
+/* Keep fixed overlays anchored to the viewport on every screen size. */
+#home-page {animation:none;transform:none}
+.trail-dialog-head>div {min-width:0;overflow-wrap:anywhere}
+.trail-dialog-head>.trail-dialog-close {flex:none;align-self:flex-start}
+@media(max-width:680px) {
+ #trail-mobile-map:has(#map-search-body:not([hidden])) .trail-mobile-map-head {visibility:hidden}
+}

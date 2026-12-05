@@ -1,3 +1,6 @@
+function drawLocalizedText(context, text, ...position) {
+  context.fillText(globalThis.GusuI18n?.t(text) ?? text, ...position);
+}
 const imageVariant = (src, folder) => src.replace("images/", `images/${folder}/`).replace(/\.[^.]+$/, ".webp");
 const makePlace = data => {
   const oldOriginal = data.oldPhoto, nowOriginal = data.nowPhoto;
@@ -613,7 +616,7 @@ async function capturePhoto() {
  prepareResult(selectedPlace,fieldImageSrc,false,selectedPlace.oldPhoto,true);
  el.compareStudio.classList.add('is-field-card');el.layerStackNote.classList.add('hidden');el.checkinTemplatePicker.classList.add('hidden');
  $('preview-title').textContent='这一刻，古今在此相接。';el.compareHint.textContent='完整现场画面与黑白旧影卡，已按你的构图保存。';
- el.resultInsight.textContent=selectedPlace.cn;el.resultDetail.textContent='拍摄日期：'+new Date(fieldCapturedAt).toLocaleString('zh-CN')+' · 保存后点亮地图上的时光灯笼。';
+ el.resultInsight.textContent=selectedPlace.cn;el.resultDetail.textContent='拍摄日期：'+new Date(fieldCapturedAt).toLocaleString(globalThis.GusuI18n?.locale || 'en-GB')+' · 保存后点亮地图上的时光灯笼。';
  $('source-note').textContent='旧影：'+selectedPlace.oldCredit+'。现场照片保留完整画面，记录仅保存在此设备。';
  }catch {showCameraError('照片生成失败，请重新选择现场照片或再试一次。');}finally{el.captureBtn.disabled=false;}
 }
@@ -671,7 +674,7 @@ async function downloadPostcard() {
     const canvas = document.createElement("canvas"), context = canvas.getContext("2d"), currentCredit = remoteMode ? selectedPlace.nowCredit : fieldCredit();
     canvas.width = 1600; canvas.height = isLayeredCheckin ? 1200 : 1000;
     if (isLayeredCheckin) {
-      canvas.width=newImage.naturalWidth;canvas.height=newImage.naturalHeight+110;context.fillStyle="#f2efe7";context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(newImage,0,0);context.fillStyle="#173f34";context.font="20px Microsoft YaHei, sans-serif";context.fillText(selectedPlace.cn,24,newImage.naturalHeight+36);context.font="14px Microsoft YaHei, sans-serif";context.fillText(new Date(fieldCapturedAt).toLocaleDateString("zh-CN")+" · 旧影："+selectedPlace.oldCredit,24,newImage.naturalHeight+72);
+      canvas.width=newImage.naturalWidth;canvas.height=newImage.naturalHeight+110;context.fillStyle="#f2efe7";context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(newImage,0,0);context.fillStyle="#173f34";context.font="20px Microsoft YaHei, sans-serif";drawLocalizedText(context, selectedPlace.cn,24,newImage.naturalHeight+36);context.font="14px Microsoft YaHei, sans-serif";drawLocalizedText(context, new Date(fieldCapturedAt).toLocaleDateString(globalThis.GusuI18n?.locale || "en-GB")+" · 旧影："+selectedPlace.oldCredit,24,newImage.naturalHeight+72);
     } else if (!remoteMode) {
       drawCover(context, newImage, 0, 0, canvas.width, canvas.height);
       const shade = context.createLinearGradient(0, 450, 0, 1000);
@@ -681,28 +684,28 @@ async function downloadPostcard() {
       drawCover(context, oldImage, 76, 76, 528, 340);
       context.fillStyle = "#a54b38"; context.fillRect(76, 416, 528, 28);
       context.fillStyle = "white"; context.font = "700 15px Microsoft YaHei, Arial";
-      context.fillText(`旧影 · ${selectedPlace.oldCredit}`, 92, 436);
+      drawLocalizedText(context, `旧影 · ${selectedPlace.oldCredit}`, 92, 436);
       context.fillStyle = "white"; context.font = "700 27px Microsoft YaHei, Arial";
-      context.fillText("古今合影打卡", 70, 770);
+      drawLocalizedText(context, "古今合影打卡", 70, 770);
       context.font = "700 66px Microsoft YaHei, Georgia";
-      context.fillText(selectedPlace.cn, 70, 850);
+      drawLocalizedText(context, selectedPlace.cn, 70, 850);
       context.font = "600 29px Microsoft YaHei, Arial";
-      context.fillText(selectedPlace.name, 70, 900);
+      drawLocalizedText(context, selectedPlace.name, 70, 900);
       context.fillStyle = "rgba(255,255,255,.72)"; context.font = "22px Microsoft YaHei, Arial";
-      context.fillText(`拍摄于 ${new Date().toLocaleDateString("zh-CN", { year:"numeric", month:"long", day:"numeric" })}`, 70, 944);
+      drawLocalizedText(context, `拍摄于 ${new Date().toLocaleDateString(globalThis.GusuI18n?.locale || "en-GB", { year:"numeric", month:"long", day:"numeric" })}`, 70, 944);
       context.textAlign = "right"; context.font = "700 22px Arial";
-      context.fillText("GUSU · PAST & PRESENT", 1530, 900);
-      context.font = "18px Microsoft YaHei, Arial"; context.fillText("我在姑苏，遇见过去", 1530, 944);
+      drawLocalizedText(context, "GUSU · PAST & PRESENT", 1530, 900);
+      context.font = "18px Microsoft YaHei, Arial"; drawLocalizedText(context, "我在姑苏，遇见过去", 1530, 944);
       context.textAlign = "left";
     } else {
       context.fillStyle = "#f2efe7"; context.fillRect(0,0,canvas.width,canvas.height);
       drawCover(context,oldImage,70,70,710,650); drawCover(context,newImage,820,70,710,650);
-      context.fillStyle = "#17231f"; context.font = "700 24px Arial"; context.fillText("ARCHIVE",70,758); context.fillText("PRESENT",820,758);
-      context.fillStyle = "#66716b"; context.font = "18px Microsoft YaHei, Arial"; context.fillText(selectedPlace.oldCredit,70,790); context.fillText(currentCredit,820,790);
-      context.fillStyle = "#a54b38"; context.font = "700 22px Arial"; context.fillText("GUSU, PAST & PRESENT",70,845);
-      context.fillStyle = "#17231f"; context.font = "700 48px Georgia"; context.fillText(selectedPlace.name,70,905);
-      context.fillStyle = "#66716b"; context.font = "23px Microsoft YaHei, Arial"; context.fillText(selectedPlace.cn,70,945);
-      context.textAlign = "right"; context.font = "20px Arial"; context.fillText("One corner · Two moments",1530,905); context.fillText(new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}),1530,945); context.textAlign = "left";
+      context.fillStyle = "#17231f"; context.font = "700 24px Arial"; drawLocalizedText(context, "ARCHIVE",70,758); drawLocalizedText(context, "PRESENT",820,758);
+      context.fillStyle = "#66716b"; context.font = "18px Microsoft YaHei, Arial"; drawLocalizedText(context, selectedPlace.oldCredit,70,790); drawLocalizedText(context, currentCredit,820,790);
+      context.fillStyle = "#a54b38"; context.font = "700 22px Arial"; drawLocalizedText(context, "GUSU, PAST & PRESENT",70,845);
+      context.fillStyle = "#17231f"; context.font = "700 48px Georgia"; drawLocalizedText(context, selectedPlace.name,70,905);
+      context.fillStyle = "#66716b"; context.font = "23px Microsoft YaHei, Arial"; drawLocalizedText(context, selectedPlace.cn,70,945);
+      context.textAlign = "right"; context.font = "20px Arial"; drawLocalizedText(context, "One corner · Two moments",1530,905); drawLocalizedText(context, new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}),1530,945); context.textAlign = "left";
     }
     canvas.toBlob(blob => { const url = URL.createObjectURL(blob), link = document.createElement("a"); link.href = url; link.download = `gusu-${selectedPlace.id}-${remoteMode ? "postcard" : "checkin"}.png`; link.click(); setTimeout(() => URL.revokeObjectURL(url),1000); },"image/png");
   } catch { alert("纪念卡生成失败，请重试。"); }
