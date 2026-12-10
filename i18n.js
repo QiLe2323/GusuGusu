@@ -863,6 +863,15 @@ const englishToChinese = {
  'Maximum landmark set complete.':'已完成全部对应点。', 'Inspect the transparency preview and use the aligned comparison when it looks right.':'检查透明度预览，确认后使用对齐结果。'
 };
 Object.assign(dictionary, {
+ '行为日志已自动开启，并发送至研究者数据库。可导出或清空本机副本。':'Activity logging starts automatically and sends entries to the researcher’s database. You can export or clear the local copy.',
+ '待发送日志暂存于内存，请保持页面打开。':'Pending logs are held in memory. Keep this page open.',
+ '待发送日志已达上限，最早的未发送记录已移除。':'Pending log limit reached. The oldest unsent entries were removed.',
+ '日志正在自动汇总。':'Logs are being sent automatically.', '日志已汇总。':'Logs delivered.',
+ '日志暂未汇总，将自动重试；本机记录仍保留。':'Logs have not been delivered. Retrying automatically; local entries remain available.',
+ '日志将自动汇总；清空本机日志不会删除已汇总记录。':'Logs will be sent automatically. Clearing local logs does not delete delivered entries.',
+ '日志当前仅保存在本机，尚未连接汇总服务。':'Logs are currently local only. Central collection is not connected yet.',
+
+ '行为日志已自动开启，记录仅保存在当前浏览器，可导出或清空。':'Activity logging starts automatically. Entries stay in this browser and can be exported or cleared.',
  '语音引导':'Audio guide', '▶ 朗读':'▶ Read to me', '■ 停止朗读':'■ Stop reading', '语速':'Speed', '朗读语速':'Reading speed',
  '听完提示，抬头看看现场。':'Listen to the prompt, then look around.', '听一听这段故事。':'Listen to this story.',
  '此浏览器暂不支持朗读，可继续阅读文字。':'Read aloud is unavailable in this browser. You can still read the text.',
